@@ -13,6 +13,7 @@ const text = {
     file: "README.md",
     installation: "Installation",
     frameworks: "Frameworks",
+    frameworkTitle: "Build a guided product tour with {name}",
     guides: "Guides",
     documentation: "Documentation",
     playground: "Playground",
@@ -57,6 +58,7 @@ const text = {
     file: "README.fa.md",
     installation: "نصب",
     frameworks: "فریم‌ورک‌ها",
+    frameworkTitle: "ساخت تور راهنمای محصول با {name}",
     guides: "راهنماها",
     documentation: "مستندات",
     playground: "آزمایشگاه",
@@ -101,6 +103,7 @@ const text = {
 const languages = ["en", "fa"] as const;
 const paths: string[] = [""];
 
+const frameworks = ["React", "Vue", "JavaScript"];
 for (const lang of languages) {
   const t = text[lang];
   const other = lang === "en" ? "fa" : "en";
@@ -138,7 +141,7 @@ for (const lang of languages) {
       t.start[1],
       blocks[0] + `<h2>${t.start[2]}</h2><p>${t.start[3]}</p>` + blocks[1],
     ],
-    ...["React", "Vue", "JavaScript"].map((name, i) => [
+    ...frameworks.map((name, i) => [
       name.toLowerCase(),
       name,
       t.framework[0] +
@@ -178,6 +181,9 @@ for (const lang of languages) {
   };
   for (const [i, page] of pages.entries()) {
     const [slug, title, summary, content] = page;
+    const pageTitle = title && frameworks.includes(title)
+      ? t.frameworkTitle.replace("{name}", title)
+      : title;
     paths.push(folder + slug + "/");
     mkdirSync("site-dist/" + folder + slug, { recursive: true });
     const nav = pages
@@ -190,7 +196,7 @@ for (const lang of languages) {
     const next = pages[i + 1];
     writeFileSync(
       "site-dist/" + folder + slug + "/index.html",
-      `<!doctype html><html lang="${lang}" dir="${lang === "fa" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} · Spirket Tour</title><link rel="canonical" href="${base}${folder}${slug}/">${languages
+      `<!doctype html><html lang="${lang}" dir="${lang === "fa" ? "rtl" : "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${pageTitle} · Spirket Tour</title><link rel="canonical" href="${base}${folder}${slug}/">${languages
         .map(
           (l) =>
             `<link rel="alternate" hreflang="${l}" href="${base}${l === "en" ? "" : "fa/"}${slug}/">`,
