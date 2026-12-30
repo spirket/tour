@@ -1,0 +1,17 @@
+services:
+  dev:
+    image: node:24-bookworm
+    working_dir: /app
+    command: sh -ec "npm ci --no-audit --no-fund && npm run preview"
+    volumes:
+      - .:/app
+      - modules:/app/node_modules
+    shm_size: 1gb
+    ports:
+      - "127.0.0.1:4176:4176"
+volumes:
+  modules:
+networks:
+  default:
+    external: true
+    name: datewheel_default

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 520">
+<defs>
+<pattern id="a" width="136" height="113" patternUnits="userSpaceOnUse"><rect width="136" height="113" fill="#fffdf7"/><g fill="#e1e2d9"><rect x="4" y="4" width="73" height="42" rx="6"/><rect x="84" y="4" width="48" height="42" rx="6"/><rect x="4" y="53" width="40" height="56" rx="6"/><rect x="51" y="53" width="81" height="56" rx="6"/></g><path d="M13 18H68M64 65V97H119M94 14V35" stroke="#ecebe4" fill="none" stroke-width="8"/></pattern>
+</defs>
+<rect width="650" height="520" fill="url(#a)"/>
+<g transform="rotate(-24 300 200)">
+<rect x="-200" y="-200" width="1100" height="1000" fill="url(#a)"/>
+<g fill="#95ccab" stroke="#fffdf7" stroke-width="7"><rect x="1" y="113" width="135" height="226" rx="12"/><rect x="405" y="0" width="139" height="113" rx="10"/><rect x="408" y="339" width="136" height="113" rx="12"/></g>
+<g fill="none" stroke="#fffdf7"><path d="M-100 31 Q230 91 405 226 T800 298M270 -50V700" stroke-width="17"/><path d="M10 135 66 220 130 127M66 220V330M415 8 537 105M414 104 537 8" stroke-width="4"/></g>
+<g fill="#66b48e"><circle cx="36" cy="191" r="15"/><circle cx="39" cy="217" r="18"/><circle cx="97" cy="282" r="21"/><circle cx="108" cy="260" r="11"/><circle cx="508" cy="52" r="14"/><circle cx="524" cy="54" r="10"/></g>
+</g>
+<path d="M540 -10C490 75 476 227 559 297S566 426 305 532H680V-10" fill="#86cbe4" stroke="#fffdf7" stroke-width="11"/>
+<path d="m515 35 45 12m-58 5 38 11m-34 90 55 -9m-48 24 73 -9m-37 117 44 -42m-30 58 50 -48" stroke="#fffdf7" stroke-width="8"/>
+<path d="M-5 399C204 305 283 398 495 230" fill="none" stroke="#fffdf7" stroke-width="18"/>
+<g font-family="system-ui,sans-serif" fill="#657477" font-size="12" font-weight="600" letter-spacing="2"><text x="243" y="160" transform="rotate(-24 243 160)">OLD TOWN</text><text x="93" y="251" transform="rotate(-24 93 251)" fill="#347051">GARDENS</text><text x="370" y="380" transform="rotate(-24 370 380)">WEST QUAY</text><text x="573" y="146" fill="#367890" transform="rotate(73 573 146)">HARBOR</text></g>
+</svg>

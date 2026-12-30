@@ -1,2 +1,133 @@
-# tour
-Lightweight TypeScript product tours for React, Vue and plain JavaScript with interactive steps, spotlight positioning and RTL.
+# Spirket Tour
+
+Guided onboarding in TypeScript for React, Vue and plain JavaScript. A spotlight follows a target through scrolling, resizing and layout shifts. No runtime dependencies. MIT.
+
+[Documentation](https://spirket.github.io/tour/docs/) · [Playground](https://spirket.github.io/tour/#play) · [npm](https://www.npmjs.com/package/@spirket/tour) · [GitHub](https://github.com/spirket/tour)
+
+## Install
+
+Choose one package manager.
+
+```sh
+npm install @spirket/tour
+pnpm add @spirket/tour
+yarn add @spirket/tour
+bun add @spirket/tour
+```
+
+All examples use the same tour definition. Import the stylesheet once in the application.
+
+```ts
+// guide.ts
+import type { TourOptions } from '@spirket/tour'
+import '@spirket/tour/style.css'
+
+export const guide: TourOptions = {
+  storageKey: 'onboarding-v1',
+  steps: [
+    { title: 'Welcome', body: 'Let’s save your first place.' },
+    { target: '#save', title: 'Save a place', advanceOnClick: true, side: 'top' }
+  ]
+}
+```
+
+### React 18 and 19
+
+```tsx
+'use client'
+import { useTour } from '@spirket/tour/react'
+import { guide } from './guide'
+
+export function Guide() {
+  const tour = useTour(guide)
+  return <>
+    <button onClick={() => tour.start()}>Start tour</button>
+    <button id="save">Save</button>
+  </>
+}
+```
+
+### Vue 3.5+
+
+```vue
+<script setup lang="ts">
+import { useTour } from '@spirket/tour/vue'
+import { guide } from './guide'
+const tour = useTour(guide)
+</script>
+<template>
+  <button @click="tour.start()">Start tour</button>
+  <button id="save">Save</button>
+</template>
+```
+
+### Plain JavaScript
+
+```js
+import { createTour } from '@spirket/tour'
+import { guide } from './guide'
+const tour = createTour(guide)
+document.querySelector('#help').onclick = () => tour.start()
+// Call tour.destroy() before disposing of the view.
+```
+
+## Options
+
+| Option | Behavior |
+|---|---|
+| steps | Ordered array. Each step has title and optional body, target, side and before. Strings are plain text. |
+| advanceOnClick (step) | Set true to advance when the target is activated. Defaults to false. |
+| target (step) | CSS selector, DOM Element or callback returning an element. Omit for a centered message. |
+| side (step) | Prefer top, bottom, left or right. Falls back when there is too little space. A very large target may overlap the guide on small screens. |
+| before (step) | Function receiving an AbortSignal. May return a promise. It runs on every visit, including Back. Respect cancellation when loading data. |
+| waitMs | Time to wait for a target after before resolves. Default 2000 ms. Missing targets end the tour. |
+| padding | Gap around the highlighted element in CSS pixels. Default 6. |
+| storageKey | Optional localStorage key for the current origin. Use a distinct key per flow and version. Skip and dismissal retain the step. Finish stores done. |
+| theme | CSS values for accent, background, color, radius and overlay. Pick a dark accent for white button text. |
+| dir | ltr or rtl. Left and right arrow shortcuts reverse with text direction. |
+| labels | Override back, next, finish, skip, close, interact and progress(step, total). Progress starts at one. |
+| onShow | Receives zero-based index and step after opening. |
+| onEnd | Receives reason and last shown index, or -1 before display. Reasons are finish, dismiss, skip, missing, destroy and error. |
+
+```ts
+const translated: TourOptions = {
+  ...guide,
+  dir: 'rtl',
+  labels: { next: 'بعدی', back: 'قبلی', skip: 'رد کردن', finish: 'پایان', close: 'بستن', interact: 'برای ادامه روی بخش مشخص‌شده بزن.' },
+  theme: { accent: '#214f62', radius: '12px', overlay: 'rgb(9 20 40 / 60%)' },
+  steps: [
+    {
+      title: 'تنظیمات تیم',
+      target: () => document.querySelector('#members'),
+      before: async (signal) => { await loadMembers(signal) }
+    }
+  ]
+}
+```
+
+## Lifecycle and access
+
+Call start(index = 0), goTo(index), next(), back() or resume(). Each returns a Promise of a boolean. Invalid indexes, missing targets and cancelled transitions return false. A rejected before callback ends the tour with error and rejects the programmatic call. Use onEnd to observe failures from the built-in navigation. resume() returns false after completion. start() always permits a replay.
+
+Read active and index directly. Use callbacks to synchronize reactive state. stop() dismisses the guide. destroy() also cleans up on unmount. Only one tour is active per module instance. Each adapter captures the initial options object and destroys the tour on unmount. Use callbacks for dynamic targets. SSR imports are safe. Start on the client after mounting.
+
+### Interactive steps
+
+Set `advanceOnClick: true` on any step with a target. Use an enabled button or link so keyboard users can activate it. The target receives its real click, including taps and clicks on nested icons. The tour advances once after the event or finishes on the last step. Next and the arrow shortcuts are unavailable on that step. Code can still call `next()`. Use `labels.interact` for the hint. A missing target ends the tour with `missing`.
+
+Other steps use a native modal dialog and focus Next or Finish. Escape or an outside click dismisses the tour and restores focus. Reduced motion is respected. Use modern browsers with HTMLDialogElement and inert support. For links that load a new document, use storageKey and resume on the destination page with explicit step routing.
+
+
+## Development
+
+Use Node 24 through Docker Compose. The local Compose configuration joins the existing datewheel_default network. No runtime connection to Datewheel is required.
+
+```sh
+docker compose run --rm --service-ports dev bash
+npm ci
+npx playwright install --with-deps chromium
+npm test
+npm run preview
+```
+
+The preview serves on port 4176. The site build writes the installable archive to site-dist. The size test minifies each entry and measures gzip without React, Vue or CSS. CSS is measured separately.

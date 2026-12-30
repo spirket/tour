@@ -1,0 +1,74 @@
+{
+  "name": "@spirket/tour",
+  "version": "0.1.0",
+  "description": "Lightweight TypeScript product tours for React, Vue and vanilla JavaScript with interactive click steps, async targets, spotlight positioning, keyboard navigation and RTL.",
+  "type": "module",
+  "author": "Morteza Negahi",
+  "license": "MIT",
+  "keywords": [
+    "product-tour",
+    "onboarding",
+    "guided-tour",
+    "react",
+    "vue",
+    "typescript",
+    "rtl",
+    "spotlight"
+  ],
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./react": "./dist/react.js",
+    "./vue": "./dist/vue.js",
+    "./style.css": "./dist/style.css"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "vue": "^3.5.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "react": "^19",
+    "react-dom": "^19",
+    "vue": "^3.5",
+    "typescript": "^5.9",
+    "esbuild": "^0.27",
+    "prettier": "^3"
+  },
+  "scripts": {
+    "build": "tsc && cp src/style.css dist/",
+    "prepack": "npm run build",
+    "site": "npm run build && node site/build.ts",
+    "test": "npm run site && tsc -p tsconfig.site.json && node --test tests/*.test.ts && node tests/size.ts",
+    "consumer": "sh tests/consumer.sh",
+    "preview": "npm run site && node site/serve.ts"
+  },
+  "homepage": "https://spirket.github.io/tour/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/spirket/tour.git"
+  },
+  "bugs": {
+    "url": "https://github.com/spirket/tour/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
