@@ -11,7 +11,9 @@ before(async () => {
   const address = server.address();
   if (typeof address !== "object" || !address) throw Error();
   url = "http://127.0.0.1:" + address.port;
-  browser = await chromium.launch();
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
 });
 after(async () => {
   server.close();
@@ -198,26 +200,27 @@ for (const framework of ["React", "Vue"]) {
   );
 }
 
-test("docs navigation and examples fit narrow screens", async () => {
-  const p = await browser.newPage({ viewport: { width: 360, height: 720 } });
-  await p.goto(url + "/docs/");
-  const links = await p
-    .locator(".manual nav a")
-    .evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).href));
-  assert.equal(links.length, 7);
-  for (const link of links) {
-    assert.equal((await p.goto(link))?.status(), 200);
-    await expect(p.locator("[aria-current]")).toHaveText(
-      await p.locator("h1").innerText(),
-    );
-    assert.equal(
-      await p.evaluate(() => document.documentElement.scrollWidth),
-      360,
-    );
-    assert.ok(!(await p.locator("main").innerText()).includes("undefined"));
-  }
-  await p.close();
-});
+for (const docs of ["/docs/", "/fa/docs/"])
+  test("docs navigation and examples fit narrow screens " + docs, async () => {
+    const p = await browser.newPage({ viewport: { width: 360, height: 720 } });
+    await p.goto(url + docs);
+    const links = await p
+      .locator(".manual nav a")
+      .evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).href));
+    assert.equal(links.length, 7);
+    for (const link of links) {
+      assert.equal((await p.goto(link))?.status(), 200);
+      await expect(p.locator("[aria-current]")).toHaveText(
+        await p.locator("h1").innerText(),
+      );
+      assert.equal(
+        await p.evaluate(() => document.documentElement.scrollWidth),
+        360,
+      );
+      assert.ok(!(await p.locator("main").innerText()).includes("undefined"));
+    }
+    await p.close();
+  });
 
 test("nested clicks, target removal and existing inert state", async () => {
   const p = await browser.newPage();

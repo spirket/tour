@@ -1,5 +1,6 @@
 #!/bin/sh
 set -eu
+root=$(pwd)
 d=$(mktemp -d)
 cp site-dist/spirket-tour-0.1.0.tgz "$d/"
 cd "$d"
@@ -15,6 +16,6 @@ const options:TourOptions={steps:[{title:'start',target:'#start'}]}
 const tour=createTour(options)
 const adapters: Array<(o:TourOptions)=>typeof tour>=[reactTour,vueTour]
 EOF_TS
-/app/node_modules/.bin/tsc --strict --module nodenext --target es2022 --noEmit check.ts
+$root/node_modules/.bin/tsc --strict --module nodenext --target es2022 --noEmit check.ts
 node --input-type=module -e 'import {useTour as a} from "@spirket/tour/react"; import {useTour as b} from "@spirket/tour/vue";import {existsSync} from "node:fs";if(!a||!b||!existsSync(new URL(import.meta.resolve("@spirket/tour/style.css")))) throw Error()'
 echo "Isolated package consumer passed"
