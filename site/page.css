@@ -575,3 +575,54 @@ nav {
     padding: 6px 9px;
   }
 }
+
+@font-face {
+  font-family: Vazirmatn;
+  src: url(https://spirket.github.io/assets/fonts/vazirmatn-arabic.woff2)
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
+}
+:root {
+  font-family: Vazirmatn, system-ui, sans-serif;
+}
+:lang(fa) :is(h1, h2, h3, b, .brand) {
+  letter-spacing: normal;
+}
+:lang(fa) :is(h1, h2, h3) {
+  line-height: 1.4;
+}
+[dir="rtl"] .manual p,
+[dir="rtl"] .manual dd {
+  line-height: 1.95;
+}
+.manual dd {
+  color: #455f72;
+}
+.names {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.by {
+  text-decoration: none;
+}
+.by::after {
+  content: "/";
+  margin-inline-start: 12px;
+  color: #6d8496;
+}
+spirket-packages {
+  --sp-panel: white;
+  --sp-ink: #102f47;
+  --sp-quiet: #50697c;
+  --sp-line: #c8d6df;
+  --sp-hover: #e4edff;
+  --sp-accent: #254fc5;
+  --sp-on-accent: white;
+  font-weight: 600;
+}
+spirket-packages::part(button) {
+  min-height: 0;
+}

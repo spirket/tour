@@ -1,8 +1,13 @@
 # Spirket Tour
 
-Guided onboarding in TypeScript for React, Vue and plain JavaScript. A spotlight follows a target through scrolling, resizing and layout shifts. No runtime dependencies. MIT.
+Guided onboarding in TypeScript for React, Vue and plain JavaScript. A spotlight follows a target through scrolling, resizing and layout shifts. No runtime dependencies. MIT. [راهنمای فارسی](https://github.com/spirket/tour/blob/main/README.fa.md)
 
-[Documentation](https://spirket.github.io/tour/docs/) · [Playground](https://spirket.github.io/tour/#play) · [npm](https://www.npmjs.com/package/@spirket/tour) · [GitHub](https://github.com/spirket/tour)
+[Website](https://spirket.github.io/tour/) · [npm](https://www.npmjs.com/package/@spirket/tour) · [Playground](https://spirket.github.io/tour/#play) · [Documentation](https://spirket.github.io/tour/docs/) · [Source](https://github.com/spirket/tour) · [Changelog](https://github.com/spirket/tour/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/tour/issues)
+
+[![Tests](https://github.com/spirket/tour/actions/workflows/ci.yml/badge.svg)](https://github.com/spirket/tour/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/spirket/tour/blob/main/LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
+[![npm version](https://img.shields.io/npm/v/@spirket/tour)](https://www.npmjs.com/package/@spirket/tour)
 
 [![Interactive map tour advancing through Route and Save](https://raw.githubusercontent.com/spirket/tour/main/site/tour.gif)](https://spirket.github.io/tour/#play)
 
@@ -119,17 +124,17 @@ Set `advanceOnClick: true` on any step with a target. Use an enabled button or l
 
 Other steps use a native modal dialog and focus Next or Finish. Escape or an outside click dismisses the tour and restores focus. Reduced motion is respected. Use modern browsers with HTMLDialogElement and inert support. For links that load a new document, use storageKey and resume on the destination page with explicit step routing.
 
-
 ## Development
 
-Use Node 24 through Docker Compose. The local Compose configuration joins the existing datewheel_default network. No runtime connection to Datewheel is required.
+Use Node 24.
 
 ```sh
-docker compose run --rm --service-ports dev bash
 npm ci
 npx playwright install --with-deps chromium
 npm test
 npm run preview
 ```
 
-The preview serves on port 4176. The site build writes the installable archive to site-dist. The size test minifies each entry and measures gzip without React, Vue or CSS. CSS is measured separately.
+The preview serves on port 4176. The site build writes the installable archive to site-dist. The size test minifies each entry and measures gzip without React, Vue or CSS. CSS is measured separately. The documentation site is built from this file and README.fa.md.
+
+`compose.yaml` runs the same commands in a container. It joins an existing Docker network named `datewheel_default`, so create that first with `docker network create datewheel_default`.
