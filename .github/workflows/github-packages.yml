@@ -1,0 +1,50 @@
+name: Publish to GitHub Packages
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/github-packages.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: bcd89db54f0c9433b10f82505af1aa3e7d7fb98a
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run consumer
+      - run: |
+          test "$(node -p 'require("./package.json").version')" = "0.1.0"
+          npm pkg set name="@spirket/tour" publishConfig.registry=https://npm.pkg.github.com
+          mv "$(npm pack --ignore-scripts --silent)" package.tgz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: package.tgz
+          retention-days: 1
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@spirket'
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - run: npm publish ./package.tgz --registry=https://npm.pkg.github.com --ignore-scripts
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
