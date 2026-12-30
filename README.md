@@ -4,6 +4,8 @@ Guided onboarding in TypeScript for React, Vue and plain JavaScript. A spotlight
 
 [Documentation](https://spirket.github.io/tour/docs/) · [Playground](https://spirket.github.io/tour/#play) · [npm](https://www.npmjs.com/package/@spirket/tour) · [GitHub](https://github.com/spirket/tour)
 
+[![Interactive Tour highlighting the route button on a map](https://raw.githubusercontent.com/spirket/tour/main/site/tour.png)](https://spirket.github.io/tour/#play)
+
 ## Install
 
 Choose one package manager.
