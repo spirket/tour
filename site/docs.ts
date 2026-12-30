@@ -46,7 +46,7 @@ const pages = [
     "Use the shared guide.ts from Getting started. " +
       (i === 2
         ? "Add buttons with IDs help and save to your page. Destroy the tour when leaving the view."
-        : "Start after mounting. The adapter captures the initial options and cleans up on unmount."),
+        : `Start a tour with the ${name} useTour ${i === 0 ? "hook" : "composable"} after mounting. The adapter captures the initial options and cleans up on unmount.`),
     blocks[i + 2] + "<h2>Shared guide.ts</h2>" + blocks[1],
   ]),
   [
