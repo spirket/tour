@@ -1,6 +1,6 @@
-# Spirket Tour
+# Spirket Tour — Guided product tours for React, Vue and JavaScript
 
-Guided onboarding in TypeScript for React, Vue and plain JavaScript. A spotlight follows a target through scrolling, resizing and layout shifts. No runtime dependencies. MIT. [راهنمای فارسی](https://github.com/spirket/tour/blob/main/README.fa.md)
+Build an interactive onboarding walkthrough with TypeScript. Spirket Tour waits for elements that load asynchronously and keeps the spotlight on the right element while the page scrolls or resizes. It has no runtime dependencies. [راهنمای فارسی](https://github.com/spirket/tour/blob/main/README.fa.md)
 
 [Website](https://spirket.github.io/tour/) · [npm](https://www.npmjs.com/package/@spirket/tour) · [Playground](https://spirket.github.io/tour/#play) · [Documentation](https://spirket.github.io/tour/docs/) · [Source](https://github.com/spirket/tour) · [Changelog](https://github.com/spirket/tour/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/tour/issues)
 

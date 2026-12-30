@@ -26,7 +26,7 @@ writeFileSync(
   "site-dist/index.html",
   readFileSync("site/index.html", "utf8").replace("{{size}}", size),
 );
-for (const file of ["map.svg", "mark.svg", "page.css"])
+for (const file of ["map.svg", "mark.svg", "page.css", "tour.png"])
   copyFileSync("site/" + file, "site-dist/" + file);
 copyFileSync("dist/style.css", "site-dist/style.css");
 execFileSync("npm", [

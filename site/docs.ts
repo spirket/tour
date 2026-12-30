@@ -32,7 +32,7 @@ const text = {
     ],
     framework: [
       "Use the shared guide.ts from Getting started. ",
-      "Start after mounting. The adapter captures the initial options and cleans up on unmount.",
+      "Start a tour with the {name} useTour {kind} after mounting. The adapter captures the initial options and cleans up on unmount.",
       "Add buttons with IDs help and save to your page. Destroy the tour when leaving the view.",
       "Shared guide.ts",
     ],
@@ -76,7 +76,7 @@ const text = {
     ],
     framework: [
       "از فایل مشترک guide.ts در صفحه‌ی «شروع کار» استفاده کنید. ",
-      "تور را بعد از mount شروع کنید. آداپتور گزینه‌ها را یک بار در شروع می‌خواند و هنگام unmount تور را پاک می‌کند.",
+      "تور را با useTour در {name} و بعد از mount شروع کنید. آداپتور گزینه‌ها را یک بار در شروع می‌خواند و هنگام unmount تور را پاک می‌کند.",
       "دو دکمه با شناسه‌های help و save به صفحه اضافه کنید و هنگام خروج از صفحه تور را پاک کنید.",
       "فایل مشترک guide.ts",
     ],
@@ -141,7 +141,10 @@ for (const lang of languages) {
     ...["React", "Vue", "JavaScript"].map((name, i) => [
       name.toLowerCase(),
       name,
-      t.framework[0] + t.framework[i === 2 ? 2 : 1],
+      t.framework[0] +
+        t.framework[i === 2 ? 2 : 1]
+          .replace("{name}", name)
+          .replace("{kind}", i === 0 ? "hook" : "composable"),
       blocks[i + 2] + `<h2>${t.framework[3]}</h2>` + blocks[1],
     ]),
     [
