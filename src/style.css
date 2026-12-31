@@ -101,6 +101,9 @@ dialog.spt-root[data-leaving] {
   justify-content: flex-end;
   flex-wrap: wrap;
 }
+.spt-foot:empty {
+  display: none;
+}
 .spt-count {
   font-weight: 650;
   font-size: 13px;
