@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0
+
+- The first stable version. The API is the same as in 0.3.0, and only a new major version can break it.
+
 ## 0.3.0
 
 - `when` on a step skips the step when it returns false, such as a step only for administrators. Next, Back and the step counter leave it out.
