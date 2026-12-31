@@ -350,6 +350,60 @@ test("the spotlight glides, follows the target, idles and fades", async () => {
   await p.close();
 });
 
+test("steps with when are left out of Next, Back, the count and resume", async () => {
+  const p = await browser.newPage({ reducedMotion: "reduce" });
+  await p.goto(url);
+  const { outputFiles } = await build({
+    entryPoints: ["dist/index.js"],
+    bundle: true,
+    format: "iife",
+    globalName: "Kit",
+    write: false,
+  });
+  await p.addScriptTag({ content: outputFiles[0]!.text });
+  const result = await p.evaluate(async () => {
+    const { createTour } = (window as unknown as { Kit: { createTour: typeof import("../dist/index.js").createTour } }).Kit;
+    let admin = false;
+    const seen: number[] = [];
+    const only = { when: () => admin };
+    const tour = createTour({
+      storageKey: "when",
+      steps: [
+        { title: "Setup", ...only },
+        { title: "Welcome" },
+        { title: "Users", ...only },
+        { title: "Save" },
+        { title: "Billing", ...only },
+      ],
+      onShow: (i) => seen.push(i),
+    });
+    const text = (name: string) =>
+      document.querySelector("dialog:not([data-leaving]) .spt-" + name)?.textContent;
+    const out: unknown[] = [];
+    await tour.start();
+    out.push(text("count"), text("back"), text("next"));
+    await tour.next();
+    out.push(text("count"), text("next"));
+    await tour.back();
+    out.push(await tour.back(), tour.index);
+    admin = true;
+    await tour.next();
+    out.push(text("count"));
+    tour.stop();
+    admin = false;
+    // The saved step is hidden now, so the next one opens.
+    await tour.resume();
+    out.push(text("title"), await tour.next(), tour.active);
+    const none = createTour({ steps: [{ title: "None", ...only }] });
+    out.push(await none.start(), none.active);
+    return { out, seen };
+  });
+  assert.deepEqual(result, {
+    out: ["1 / 2", undefined, "Next", "2 / 2", "Finish", false, 1, "3 / 5", "Save", true, false, false, false],
+    seen: [1, 3, 1, 2, 3],
+  });
+  await p.close();
+});
 test("a drag to the overlay, focus after the last click and targets in a modal", async () => {
   const p = await browser.newPage({ viewport: { width: 900, height: 600 } });
   await p.goto(url);

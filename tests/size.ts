@@ -11,6 +11,6 @@ for (const file of ["index.js", "react.js", "vue.js", "style.css"]) {
   });
   const bytes = gzipSync(outputFiles[0]!.contents).length;
   console.log(file, bytes, "bytes gzip");
-  if (bytes > (file.endsWith("css") ? 1500 : 3500))
+  if (bytes > (file.endsWith("css") ? 1500 : 3600))
     throw Error(file + " exceeds budget");
 }

@@ -87,6 +87,7 @@ document.querySelector('#help').onclick = () => tour.start()
 | target (step) | CSS selector, DOM Element or callback returning an element. Omit for a centered message. |
 | side (step) | Prefer top, bottom, left or right. Falls back when there is too little space. A very large target may overlap the guide on small screens. |
 | before (step) | Function receiving an AbortSignal. May return a promise. It runs on every visit, including Back. Respect cancellation when loading data. |
+| when (step) | Function returning a boolean. When it returns false, Next, Back, start() and the step counter skip the step. It runs at each move, so it can follow the current user or an earlier step. |
 | waitMs | Time to wait for a target after before resolves. Default 2000 ms. Missing targets end the tour. |
 | padding | Gap around the highlighted element in CSS pixels. Default 6. |
 | storageKey | Optional localStorage key for the current origin. Use a distinct key per flow and version. Skip and dismissal retain the step. Finish stores done. |
