@@ -202,6 +202,82 @@ const tour = useTour({
 
 `before` opens the page of a step, and the tour then waits for the target, at most `waitMs`. To start the tour by itself, call `tour.start()` in `onMounted`.
 
+## Migrating from another tour library
+
+You can move from `driver.js` or `react-joyride` one tour at a time. The steps keep their selectors and texts, and only some names change.
+
+### From driver.js
+
+```ts
+// Before
+import { driver } from 'driver.js'
+import 'driver.js/dist/driver.css'
+
+const tour = driver({
+  steps: [
+    { element: '#save', popover: { title: 'Save a place', description: 'It stays in your list.', side: 'top' } },
+  ],
+  onDestroyed: () => console.log('closed'),
+})
+tour.drive()
+```
+
+```ts
+// After
+import { createTour } from '@spirket/tour'
+import '@spirket/tour/style.css'
+
+const tour = createTour({
+  steps: [
+    { target: '#save', title: 'Save a place', body: 'It stays in your list.', side: 'top' },
+  ],
+  onEnd: reason => console.log(reason),
+})
+tour.start()
+```
+
+### From react-joyride
+
+```tsx
+// Before
+import { useJoyride } from 'react-joyride'
+
+const steps = [{ target: '#save', title: 'Save a place', content: 'It stays in your list.', placement: 'top' }]
+
+export function Guide() {
+  const { controls, Tour } = useJoyride({ steps })
+  return <><button onClick={() => controls.start()}>Start tour</button>{Tour}</>
+}
+```
+
+```tsx
+// After
+import { useTour } from '@spirket/tour/react'
+import '@spirket/tour/style.css'
+
+const steps = [{ target: '#save', title: 'Save a place', body: 'It stays in your list.', side: 'top' as const }]
+
+export function Guide() {
+  const tour = useTour({ steps })
+  return <button onClick={() => tour.start()}>Start tour</button>
+}
+```
+
+### Names of the options
+
+- **Element:** `element` in driver.js is `target` here, as in react-joyride.
+- **Text:** `popover.description` or `content` is `body`. It is always plain text, and doesn't take HTML or React elements, so move them out of the step.
+- **Side:** `popover.side` or `placement` is `side`, with `top`, `bottom`, `left` or `right`.
+- **Click to go on:** `advanceOn: 'click'` in driver.js is `advanceOnClick: true`.
+- **Waiting for an element:** `waitForElement` or `targetWaitTimeout` is `waitMs`, one time for the whole tour.
+- **Before a step:** `before` in react-joyride has the same name, and gets an `AbortSignal`.
+- **Buttons:** `nextBtnText`, `prevBtnText` and `doneBtnText`, or `locale`, are `labels.next`, `labels.back` and `labels.finish`.
+- **Look:** `stagePadding` or `spotlightPadding` is `padding`. `overlayColor` is `theme.overlay` and `primaryColor` is `theme.accent`.
+- **The end:** `onDestroyed` or `onEvent` is `onEnd`, with the reason, such as `finish` or `skip`.
+- **Control:** `drive()` is `start()`, `moveNext()` is `next()`, `movePrevious()` is `back()` and `moveTo(2)` is `goTo(2)`.
+
+Tour doesn't have a highlight without a tour, hints, or your own component for the card. If you need one of these, keep the old library for it. Its extra feature is `storageKey`, which remembers the last step in the browser, so `resume()` goes on from there.
+
 ## Development
 
 Use Node 24.

@@ -4,7 +4,16 @@ const spirket = "https://spirket.github.io";
 const escape = (s: string) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 const inline = (s: string) =>
-  escape(s).replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>');
+  escape(s)
+    .replace(/`([^`]+)`/g, '<code dir="ltr">$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+// A heading, a list or a paragraph of a section.
+const block = (s: string) =>
+  s.startsWith("### ")
+    ? "<h2>" + inline(s.slice(4)) + "</h2>"
+    : s.startsWith("- ")
+      ? "<ul>" + s.split("\n").map((l) => "<li>" + inline(l.slice(2)) + "</li>").join("") + "</ul>"
+      : "<p>" + inline(s) + "</p>";
 
 // What the pages say around the code and the text that come from the READMEs.
 // Both files have the same code blocks in the same order.
@@ -53,6 +62,7 @@ const text = {
       "Pass TourOptions to createTour or useTour. Each step can override placement and interaction.",
       "Methods and events",
     ],
+    migrate: ["Migrating from another tour library", "Migrate from driver.js or react-joyride"],
   },
   fa: {
     file: "README.fa.md",
@@ -98,9 +108,14 @@ const text = {
       "گزینه‌ها (TourOptions) را به createTour یا useTour بدهید. هر قدم می‌تواند جای کارت و نوع تعامل خود را تعیین کند.",
       "متدها و رویدادها",
     ],
+    migrate: ["مهاجرت از کتابخانه‌ی دیگر", "مهاجرت از driver.js یا react-joyride"],
   },
 } as const;
+const plain = (html: string) => html.replace(/<[^>]+>/g, "");
 const languages = ["en", "fa"] as const;
+const lists: string[] = [];
+const unescape = (html: string) =>
+  html.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&");
 const paths: string[] = ["", "fa/"];
 
 const frameworks = ["React", "Vue", "JavaScript"];
@@ -136,7 +151,7 @@ for (const lang of languages) {
       .flatMap((s, i) =>
         i % 2
           ? [code(s.slice(s.indexOf("\n") + 1).trim())]
-          : s.trim().split(/\n{2,}/).filter(Boolean).map((p) => "<p>" + inline(p) + "</p>"),
+          : s.trim().split(/\n{2,}/).filter(Boolean).map(block),
       );
     return [all[0]!.slice(3, -4), all.slice(1).join("")] as const;
   };
@@ -190,6 +205,7 @@ for (const lang of languages) {
         `</dl><h2>${t.reference[2]}</h2>` +
         prose(t.lifecycle, t.interactive),
     ],
+    ["migrate", t.migrate[1], ...section(t.migrate[0])],
   ] as const;
   const folder = lang === "en" ? "" : "fa/";
   const up = lang === "en" ? "../" : "../../";
@@ -204,6 +220,7 @@ for (const lang of languages) {
       ? t.frameworkTitle.replace("{name}", title)
       : title;
     paths.push(folder + slug + "/");
+    lists.push(`- [${pageTitle}](${base}${folder}${slug}/): ${unescape(plain(summary!))}`);
     mkdirSync("site-dist/" + folder + slug, { recursive: true });
     const nav = pages
       .map(
@@ -222,7 +239,7 @@ for (const lang of languages) {
         )
         .join(
           "",
-        )}<link rel="alternate" hreflang="x-default" href="${base}${slug}/"><meta name="description" content="${summary!.replace(/<[^>]+>/g, "")}"><link rel="icon" href="${up}mark.svg"><link rel="stylesheet" href="${up}page.css"><script src="${spirket}/assets/packages-menu.js" defer></script></head>
+        )}<link rel="alternate" hreflang="x-default" href="${base}${slug}/"><meta name="description" content="${plain(summary!)}"><meta property="og:type" content="article"><meta property="og:site_name" content="Spirket Tour"><meta property="og:title" content="${pageTitle} · Spirket Tour"><meta property="og:description" content="${plain(summary!)}"><meta property="og:url" content="${base}${folder}${slug}/"><meta property="og:image" content="${base}tour.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="${up}mark.svg"><link rel="stylesheet" href="${up}page.css"><script src="${spirket}/assets/packages-menu.js" defer></script></head>
 <body><header><div class="names"><a class="by" href="${spirket}/${folder}">Spirket</a><a class="brand" href="../"><img src="${up}mark.svg" width="34" alt="">Tour</a></div><nav><a href="../#play">${t.playground}</a><a href="../docs/">${t.docs}</a><a href="../api/">${t.api}</a><a href="https://www.npmjs.com/package/@spirket/tour">npm</a><a href="https://github.com/spirket/tour">GitHub</a><spirket-packages lang="${lang}" current="tour"><a href="${spirket}/${folder}packages/">${t.packages}</a></spirket-packages><a lang="${other}" hreflang="${other}" href="${up}${other === "fa" ? "fa/" : ""}${slug}/">${other === "fa" ? "فارسی" : "English"}</a></nav></header>
 <main class="manual"><nav aria-label="${t.documentation}">${nav}</nav><div><h1>${title}</h1><p>${summary}</p>${content}<a class="continue" href="${next ? "../" + next[0] + "/" : "../#play"}">${next?.[1] ?? t.open} ${t.arrow}</a></div></main></body></html>`,
     );
@@ -233,4 +250,30 @@ writeFileSync(
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
     paths.map((path) => "<url><loc>" + base + path + "</loc></url>").join("") +
     "</urlset>",
+);
+
+// llms.txt lists the pages for language models, as https://llmstxt.org describes.
+const half = lists.length / 2;
+writeFileSync(
+  "site-dist/llms.txt",
+  `# Spirket Tour
+
+> Guided product tours for React, Vue and plain JavaScript. A step can wait for a click on the real control or for an element that loads later. Right-to-left text, keyboard control and no runtime dependencies. MIT license.
+
+Install it with \`npm install @spirket/tour\`. React uses \`@spirket/tour/react\`, Vue uses \`@spirket/tour/vue\`, and all need \`@spirket/tour/style.css\`.
+
+## The guide
+
+- [The whole guide in one Markdown file](https://raw.githubusercontent.com/spirket/tour/main/README.md)
+${lists.slice(0, half).join("\n")}
+
+## The guide in Persian
+
+${lists.slice(half).join("\n")}
+
+## Source
+
+- [Repository](https://github.com/spirket/tour)
+- [npm](https://www.npmjs.com/package/@spirket/tour)
+`,
 );
