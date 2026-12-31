@@ -210,7 +210,7 @@ for (const docs of ["/docs/", "/fa/docs/"])
     assert.equal(links.length, 7);
     for (const link of links) {
       assert.equal((await p.goto(link))?.status(), 200);
-      await expect(p.locator("[aria-current]")).toHaveText(
+      await expect(p.locator(".manual nav [aria-current]")).toHaveText(
         await p.locator("h1").innerText(),
       );
       assert.equal(
@@ -265,5 +265,87 @@ test("nested clicks, target removal and existing inert state", async () => {
     ];
   });
   assert.deepEqual(state, [["0", "action", "1"], "hint", true]);
+  await p.close();
+});
+
+test("the spotlight glides, follows the target, idles and fades", async () => {
+  const p = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  await p.goto(url);
+  await p.setContent(
+    '<!doctype html><body style="height:3000px;margin:0"><style>html{scrollbar-width:auto}button{position:absolute;left:40px}</style><button id="a" style="top:80px">A</button><button id="b" style="top:400px">B</button>',
+  );
+  const bundle = await build({
+    entryPoints: ["dist/index.js"],
+    format: "iife",
+    globalName: "SpirketTour",
+    bundle: true,
+    write: false,
+  });
+  await p.addScriptTag({ content: bundle.outputFiles[0]!.text });
+  await p.addStyleTag({ path: "src/style.css" });
+  const seen = await p.evaluate(async () => {
+    const { createTour } = (
+      window as unknown as { SpirketTour: typeof import("../dist/index.js") }
+    ).SpirketTour;
+    let frames = 0;
+    const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => {
+      frames++;
+      return raf(f);
+    };
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const top = () =>
+      Math.round(
+        document.querySelector(".spt-spot")!.getBoundingClientRect().top,
+      );
+    const tour = createTour({
+      steps: [
+        { title: "A", target: "#a" },
+        { title: "B", target: "#b" },
+      ],
+    });
+    await tour.start();
+    const first = top();
+    const card = document.querySelector(".spt-card");
+    await tour.next();
+    const started = top();
+    await wait(450);
+    const settled = top();
+    await wait(400);
+    frames = 0;
+    await wait(500);
+    const idle = frames;
+    document.querySelector<HTMLElement>("#b")!.style.top = "300px";
+    await wait(250);
+    const moved = top();
+    const same = card === document.querySelector(".spt-card");
+    const described = document.activeElement!.getAttribute("aria-describedby");
+    tour.stop();
+    const leaving = document.querySelector("dialog")!;
+    const closed = !leaving.open && leaving.inert;
+    await wait(350);
+    return {
+      first,
+      glides: started < 200,
+      settled,
+      idle,
+      moved,
+      same,
+      described: !!described,
+      closed,
+      left: document.querySelectorAll("dialog").length,
+    };
+  });
+  assert.deepEqual(seen, {
+    first: 74,
+    glides: true,
+    settled: 394,
+    idle: 0,
+    moved: 294,
+    same: true,
+    described: true,
+    closed: true,
+    left: 0,
+  });
   await p.close();
 });

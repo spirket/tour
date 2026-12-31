@@ -122,7 +122,7 @@ Read active and index directly. Use callbacks to synchronize reactive state. sto
 
 Set `advanceOnClick: true` on any step with a target. Use an enabled button or link so keyboard users can activate it. The target receives its real click, including taps and clicks on nested icons. The tour advances once after the event or finishes on the last step. Next and the arrow shortcuts are unavailable on that step. Code can still call `next()`. Use `labels.interact` for the hint. A missing target ends the tour with `missing`.
 
-Other steps use a native modal dialog and focus Next or Finish. Escape or an outside click dismisses the tour and restores focus. Reduced motion is respected. Use modern browsers with HTMLDialogElement and inert support. For links that load a new document, use storageKey and resume on the destination page with explicit step routing.
+Other steps use a native modal dialog and focus Next or Finish. Escape or an outside click dismisses the tour and restores focus. The spotlight and the card glide from step to step and fade out at the end. A reduced-motion preference turns these animations off. Screen readers hear the title and body of each new step. Use modern browsers with HTMLDialogElement and inert support. For links that load a new document, use storageKey and resume on the destination page with explicit step routing.
 
 ## Development
 
