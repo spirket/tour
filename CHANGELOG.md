@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- A drag that starts in the card and ends on the overlay, such as selecting text, no longer closes the tour.
+- When the click on the last target moves the focus, such as into a form it opens, the tour leaves it there.
+- A dialog that opens from an interactive step gets its focus.
+- An interactive step for a target in a modal dialog shows its card above that dialog, so that it can be clicked.
+- The card of an interactive tour with one step has no empty space at the bottom.
+
 ## 0.2.0
 
 - The spotlight and the card glide from one step to the next, and the overlay fades in and out. Reduced motion turns this off.

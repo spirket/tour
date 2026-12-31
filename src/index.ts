@@ -76,8 +76,8 @@ function find(target: Step["target"]) {
       : typeof target === "function"
         ? target()
         : target;
-  return e?.isConnected &&
-    e.getClientRects().length &&
+  // Only a connected element has a box.
+  return e?.getClientRects().length &&
     getComputedStyle(e).visibility !== "hidden"
     ? e
     : null;
@@ -117,37 +117,41 @@ export function createTour(options: TourOptions): Tour {
     spot: HTMLElement,
     card: HTMLElement,
     from: DOMRect[] | undefined,
+    goal: Element | null | undefined,
     focus: HTMLElement | null = null;
-  function snapshot() {
-    if (dialog?.open) from = [spot, card].map((e) => e.getBoundingClientRect());
+  // Storage can be off or full. The tour works without it.
+  function saved(value?: string) {
+    if (storageKey)
+      try {
+        if (!value) return localStorage.getItem(storageKey);
+        localStorage.setItem(storageKey, value);
+      } catch {}
   }
   function end(reason: EndReason) {
     if (current !== api) return;
     current = undefined;
     const last = index;
     controller?.abort();
-    cancelAnimationFrame(frame);
     // Close first, so that the page works while the overlay fades.
-    const old = (leaving = dialog);
-    dialog = from = undefined;
+    const old = (leaving = dialog),
+      at = document.activeElement;
+    // The click on the last target can have moved the focus, such as into a form it opened.
+    const ours = at === goal || at === document.body || old?.contains(at);
+    dialog = from = goal = undefined;
     if (old) {
       old.close();
       old.inert = true;
       old.dataset.leaving = "";
       const fade =
         reason !== "destroy" && animate(old, { opacity: [1, 0] }, 160);
-      const remove = () => old.remove();
-      if (fade) fade.onfinish = remove;
-      else remove();
+      if (fade) fade.onfinish = () => old.remove();
+      else old.remove();
     }
     index = -1;
     busy = false;
-    if (focus?.isConnected) focus.focus({ preventScroll: true });
+    if (ours) focus?.focus({ preventScroll: true });
     focus = null;
-    if (storageKey && reason === "finish")
-      try {
-        localStorage.setItem(storageKey, "done");
-      } catch {}
+    if (reason === "finish") saved("done");
     options.onEnd?.(reason, last);
   }
   function mount() {
@@ -159,10 +163,7 @@ export function createTour(options: TourOptions): Tour {
     d.dir = options.dir ?? "ltr";
     for (const [key, val] of Object.entries(options.theme ?? {}))
       if (val) d.style.setProperty("--spt-" + key, val);
-    d.oncancel = (e) => {
-      e.preventDefault();
-      end("dismiss");
-    };
+    d.oncancel = () => end("dismiss");
     d.onkeydown = (e) => {
       if (
         !d.hasAttribute("data-interactive") &&
@@ -177,18 +178,21 @@ export function createTour(options: TourOptions): Tour {
         );
       }
     };
+    // A drag that ends on the overlay, such as selecting text, isn't a click on it.
+    let outside: boolean;
+    d.onpointerdown = (e) => {
+      outside = e.target === d;
+    };
     d.onclick = (e) => {
-      if (e.target === d) end("dismiss");
+      if (outside && e.target === d) end("dismiss");
     };
     spot = node("div", "spot");
     card = node("section", "card");
     d.append(spot, card);
-    document.body.append(d);
     return d;
   }
   function render(step: Step, target: Element | null) {
     const root = (dialog ??= mount());
-    snapshot();
     const signal = controller!.signal,
       capture = { signal, capture: true };
     const title = node("h2", "title", step.title),
@@ -222,7 +226,7 @@ export function createTour(options: TourOptions): Tour {
       foot.append(button("skip", labels.skip, () => end("skip")));
     if (index)
       foot.append(button("back", labels.back, () => quietly(api.back())));
-    const interactive = step.advanceOnClick && target;
+    const interactive = (goal = step.advanceOnClick ? target : null);
     if (!interactive) foot.append(forward);
     else body.append(node("strong", "hint", labels.interact));
     title.id = "spt-title-" + ++uid;
@@ -236,7 +240,11 @@ export function createTour(options: TourOptions): Tour {
     if (root.open && root.hasAttribute("data-interactive") !== !!interactive)
       root.close();
     root.toggleAttribute("data-interactive", !!interactive);
-    if (!root.open) interactive ? root.show() : root.showModal();
+    if (!root.open) {
+      // Only what is inside an open modal dialog can show above it.
+      (interactive?.closest("dialog[open]") ?? document.body).append(root);
+      interactive ? root.show() : root.showModal();
+    }
     const pad = Math.max(0, options.padding ?? 6);
     let prev = "",
       quiet = 0,
@@ -248,10 +256,7 @@ export function createTour(options: TourOptions): Tour {
         h = root.clientHeight;
       const size = { width: card.offsetWidth, height: card.offsetHeight };
       const r = target?.getBoundingClientRect();
-      if (target && (!target.isConnected || !target.getClientRects().length)) {
-        end("missing");
-        return;
-      }
+      if (target?.getClientRects().length === 0) return end("missing");
       const hash = JSON.stringify([w, h, size, r]);
       if (prev !== hash) {
         prev = hash;
@@ -288,7 +293,7 @@ export function createTour(options: TourOptions): Tour {
     }
     window.addEventListener("scroll", wake, capture);
     window.addEventListener("resize", wake, capture);
-    cancelAnimationFrame(frame);
+    // An older frame stops by itself, because its signal is aborted.
     frame = 0;
     for (const e of [spot, card])
       for (const a of e.getAnimations?.() ?? []) a.cancel();
@@ -326,7 +331,7 @@ export function createTour(options: TourOptions): Tour {
       branch && branch !== document.body;
       branch = branch.parentElement
     ) {
-      for (const sibling of [...(branch.parentElement?.children ?? [])]) {
+      for (const sibling of branch.parentElement?.children ?? []) {
         if (
           sibling !== branch &&
           sibling !== root &&
@@ -342,8 +347,11 @@ export function createTour(options: TourOptions): Tour {
       "aria-describedby",
       [desc, title.id, body.id].filter(Boolean).join(" "),
     );
-    signal.addEventListener("abort", () => {
+    const release = () => {
       for (const sibling of muted) sibling.removeAttribute("inert");
+    };
+    signal.addEventListener("abort", () => {
+      release();
       if (desc === null) interactive.removeAttribute("aria-describedby");
       else interactive.setAttribute("aria-describedby", desc);
     });
@@ -369,6 +377,8 @@ export function createTour(options: TourOptions): Tour {
           end("dismiss");
         } else if (!pending) {
           pending = true;
+          // The application can open one of the inert parts now, and focus it.
+          release();
           // A click can remove the target. That isn't a missing target.
           frame = -1;
           setTimeout(() => {
@@ -378,10 +388,8 @@ export function createTour(options: TourOptions): Tour {
       },
       capture,
     );
-    (interactive instanceof HTMLElement && interactive.tabIndex >= 0
-      ? interactive
-      : close
-    ).focus({ preventScroll: true });
+    const own = interactive as HTMLElement;
+    (own.tabIndex >= 0 ? own : close).focus({ preventScroll: true });
   }
   async function goTo(i: number) {
     const step = steps[i];
@@ -389,15 +397,11 @@ export function createTour(options: TourOptions): Tour {
       return false;
     if (current !== api) {
       current?.destroy();
-      focus =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
+      focus = document.activeElement as HTMLElement | null;
       current = api;
     }
     controller?.abort();
-    cancelAnimationFrame(frame);
-    snapshot();
+    if (dialog?.open) from = [spot, card].map((e) => e.getBoundingClientRect());
     if (dialog?.hasAttribute("data-interactive")) dialog.close();
     const request = (controller = new AbortController());
     busy = true;
@@ -415,10 +419,12 @@ export function createTour(options: TourOptions): Tour {
         const r = target.getBoundingClientRect();
         target.scrollIntoView({
           block:
-            r.top < 12 ||
-            r.left < 12 ||
-            r.bottom > innerHeight - 12 ||
-            r.right > innerWidth - 12
+            Math.min(
+              r.top,
+              r.left,
+              innerHeight - r.bottom,
+              innerWidth - r.right,
+            ) < 12
               ? "center"
               : "nearest",
           inline: "nearest",
@@ -429,10 +435,7 @@ export function createTour(options: TourOptions): Tour {
       render(step, target);
       if (request.signal.aborted) return false;
       busy = false;
-      if (storageKey)
-        try {
-          localStorage.setItem(storageKey, String(i));
-        } catch {}
+      saved(String(i));
       options.onShow?.(i, step);
       return true;
     } catch (error) {
@@ -450,13 +453,10 @@ export function createTour(options: TourOptions): Tour {
     },
     start: (i = 0) => goTo(i),
     async resume() {
-      let value: string | null = null;
-      if (storageKey)
-        try {
-          value = localStorage.getItem(storageKey);
-        } catch {}
+      const value = saved(),
+        i = Number(value);
       if (value === "done") return false;
-      return goTo(steps[Number(value)] ? Number(value) : 0);
+      return goTo(steps[i] ? i : 0);
     },
     goTo,
     async back() {

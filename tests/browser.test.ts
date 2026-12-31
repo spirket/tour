@@ -349,3 +349,72 @@ test("the spotlight glides, follows the target, idles and fades", async () => {
   });
   await p.close();
 });
+
+test("a drag to the overlay, focus after the last click and targets in a modal", async () => {
+  const p = await browser.newPage({ viewport: { width: 900, height: 600 } });
+  await p.goto(url);
+  await p.setContent(
+    '<!doctype html><button id="run">Run</button><button id="add">Add</button><input id="name"><dialog id="form"><input id="first"><button id="save">Save</button></dialog>',
+  );
+  const bundle = await build({
+    entryPoints: ["dist/index.js"],
+    format: "iife",
+    globalName: "SpirketTour",
+    bundle: true,
+    write: false,
+  });
+  await p.addScriptTag({ content: bundle.outputFiles[0]!.text });
+  await p.addStyleTag({ path: "src/style.css" });
+  const start = (target: string, advanceOnClick: boolean) =>
+    p.evaluate(
+      async ([target, advanceOnClick]) => {
+        const { createTour } = (
+          window as unknown as {
+            SpirketTour: typeof import("../dist/index.js");
+          }
+        ).SpirketTour;
+        await createTour({
+          steps: [{ title: "Step", target, advanceOnClick }],
+        }).start();
+      },
+      [target, advanceOnClick] as const,
+    );
+  const tour = p.locator("dialog.spt-root[open]");
+  await p.focus("#run");
+  await start("#add", false);
+  await p.waitForTimeout(300);
+  const title = (await p.locator(".spt-title").boundingBox())!;
+  await p.mouse.move(title.x + 5, title.y + 5);
+  await p.mouse.down();
+  await p.mouse.move(title.x + 500, title.y + 5, { steps: 4 });
+  await p.mouse.up();
+  await expect(tour).toHaveCount(1);
+  await p.mouse.click(800, 500);
+  await expect(tour).toHaveCount(0);
+  await expect(p.locator("#run")).toBeFocused();
+
+  // The application moves the focus to a field, or opens a dialog that was inert.
+  await p.evaluate(() => {
+    document.querySelector<HTMLElement>("#add")!.onclick = () =>
+      document.querySelector<HTMLElement>("#name")!.focus();
+  });
+  await start("#add", true);
+  await p.click("#add");
+  await expect(tour).toHaveCount(0);
+  await expect(p.locator("#name")).toBeFocused();
+  await p.evaluate(() => {
+    document.querySelector<HTMLElement>("#add")!.onclick = () =>
+      document.querySelector<HTMLDialogElement>("#form")!.showModal();
+  });
+  await start("#add", true);
+  await p.click("#add");
+  await expect(p.locator("dialog.spt-root")).toHaveCount(0);
+  await expect(p.locator("#first")).toBeFocused();
+
+  // The card of a target in a modal dialog is above that dialog.
+  await start("#save", true);
+  await p.locator(".spt-close").click();
+  await expect(tour).toHaveCount(0);
+  await expect(p.locator("#form")).toHaveAttribute("open", "");
+  await p.close();
+});
