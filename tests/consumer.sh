@@ -2,10 +2,11 @@
 set -eu
 root=$(pwd)
 d=$(mktemp -d)
-cp site-dist/spirket-tour-0.2.0.tgz "$d/"
+archive=spirket-tour-$(node -p 'require("./package.json").version').tgz
+cp "site-dist/$archive" "$d/"
 cd "$d"
 echo '{"type":"module","private":true}' >package.json
-npm install --ignore-scripts --no-audit --no-fund ./spirket-tour-0.2.0.tgz
+npm install --ignore-scripts --no-audit --no-fund "./$archive"
 node --input-type=module -e 'import {createTour} from "@spirket/tour"; if(createTour({steps:[]}).active) throw Error()'
 npm install --ignore-scripts --no-audit --no-fund react@19 vue@3.5 @types/react@19
 cat > check.ts <<'EOF_TS'
