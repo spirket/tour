@@ -29,8 +29,20 @@ dialog.spt-root {
 .spt-root:has(.spt-spot[hidden]) {
   background: var(--spt-overlay);
 }
+html:has(dialog.spt-root[open][data-gutter]) {
+  scrollbar-gutter: stable;
+}
+/* The overlay fades after the dialog has closed. */
+dialog.spt-root[data-leaving] {
+  display: block;
+  pointer-events: none;
+  z-index: 2147483647;
+}
 .spt-spot {
   position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
   border-radius: 12px;
   box-shadow:
     0 0 0 100vmax var(--spt-overlay),
@@ -40,11 +52,12 @@ dialog.spt-root {
 .spt-card {
   box-sizing: border-box;
   position: absolute;
+  top: 0;
+  left: 0;
   width: min(342px, 100% - 24px);
   background: var(--spt-background);
   border-radius: var(--spt-radius);
   box-shadow: 0 15px 50px #06183838;
-  animation: spt-in 0.18s ease-out;
 }
 .spt-inner {
   padding: 16px 21px 20px;
@@ -149,15 +162,16 @@ dialog.spt-root {
 .spt-root .spt-next:focus-visible {
   outline-color: var(--spt-accent);
 }
-@keyframes spt-in {
-  from {
-    opacity: 0;
-    translate: 0 5px;
-  }
+/* The joined letters of Persian and Arabic break with negative spacing. */
+.spt-root[dir="rtl"] .spt-title {
+  letter-spacing: normal;
 }
-@media (prefers-reduced-motion: reduce) {
+@media (forced-colors: active) {
+  .spt-spot {
+    outline: 3px solid Highlight;
+  }
   .spt-card {
-    animation: none;
+    border: 1px solid;
   }
 }
 

@@ -17,7 +17,7 @@ export function serve() {
       if (name.endsWith("/")) name += "index.html";
       if (
         !/^(?:[a-z-]+\/){0,2}[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(name) &&
-        name !== "spirket-tour-0.1.0.tgz"
+        name !== "spirket-tour-0.2.0.tgz"
       )
         throw Error();
       const data = await readFile("site-dist/" + name);

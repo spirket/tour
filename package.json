@@ -1,6 +1,6 @@
 {
   "name": "@spirket/tour",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Lightweight TypeScript product tours for React, Vue and vanilla JavaScript with interactive click steps, async targets, spotlight positioning, keyboard navigation and RTL.",
   "type": "module",
   "author": "Morteza Negahi",
