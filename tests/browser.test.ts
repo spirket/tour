@@ -222,6 +222,31 @@ for (const docs of ["/docs/", "/fa/docs/"])
     await p.close();
   });
 
+test("the Persian home page runs its own tour and links to its own guide", async () => {
+  const p = await browser.newPage({ viewport: { width: 360, height: 720 } });
+  await p.goto(url + "/fa/");
+  assert.equal(
+    await p.evaluate(() => document.documentElement.scrollWidth),
+    360,
+  );
+  await p.locator(".start").first().click();
+  const card = p.getByRole("dialog");
+  await expect(card).toHaveAttribute("dir", "rtl");
+  await expect(card).toContainText("مقصدت را پیدا کن");
+  await p.keyboard.press("Escape");
+  await p.locator("#save").click();
+  await expect(p.locator("#save")).toHaveText("ذخیره شد");
+  const links = await p
+    .locator('a[href]:not([href^="https:"])')
+    .evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).href));
+  for (const link of new Set(links))
+    assert.equal((await p.request.get(link)).status(), 200, link);
+  await p.goto(url + "/fa/api/");
+  await p.locator(".brand").click();
+  await expect(p.locator("h1")).toContainText("راه را");
+  await p.close();
+});
+
 test("nested clicks, target removal and existing inert state", async () => {
   const p = await browser.newPage();
   await p.goto(url);

@@ -101,7 +101,7 @@ const text = {
   },
 } as const;
 const languages = ["en", "fa"] as const;
-const paths: string[] = [""];
+const paths: string[] = ["", "fa/"];
 
 const frameworks = ["React", "Vue", "JavaScript"];
 for (const lang of languages) {
@@ -204,16 +204,11 @@ for (const lang of languages) {
         .join(
           "",
         )}<link rel="alternate" hreflang="x-default" href="${base}${slug}/"><meta name="description" content="${summary}"><link rel="icon" href="${up}mark.svg"><link rel="stylesheet" href="${up}page.css"><script src="${spirket}/assets/packages-menu.js" defer></script></head>
-<body><header><div class="names"><a class="by" href="${spirket}/${folder}">Spirket</a><a class="brand" href="${up}"><img src="${up}mark.svg" width="34" alt="">Tour</a></div><nav><a href="${up}#play">${t.playground}</a><a href="../docs/">${t.docs}</a><a href="../api/">${t.api}</a><a href="https://www.npmjs.com/package/@spirket/tour">npm</a><a href="https://github.com/spirket/tour">GitHub</a><spirket-packages lang="${lang}" current="tour"><a href="${spirket}/${folder}packages/">${t.packages}</a></spirket-packages><a lang="${other}" hreflang="${other}" href="${up}${other === "fa" ? "fa/" : ""}${slug}/">${other === "fa" ? "فارسی" : "English"}</a></nav></header>
-<main class="manual"><nav aria-label="${t.documentation}">${nav}</nav><div><h1>${title}</h1><p>${summary}</p>${content}<a class="continue" href="${next ? "../" + next[0] + "/" : up + "#play"}">${next?.[1] ?? t.open} ${t.arrow}</a></div></main></body></html>`,
+<body><header><div class="names"><a class="by" href="${spirket}/${folder}">Spirket</a><a class="brand" href="../"><img src="${up}mark.svg" width="34" alt="">Tour</a></div><nav><a href="../#play">${t.playground}</a><a href="../docs/">${t.docs}</a><a href="../api/">${t.api}</a><a href="https://www.npmjs.com/package/@spirket/tour">npm</a><a href="https://github.com/spirket/tour">GitHub</a><spirket-packages lang="${lang}" current="tour"><a href="${spirket}/${folder}packages/">${t.packages}</a></spirket-packages><a lang="${other}" hreflang="${other}" href="${up}${other === "fa" ? "fa/" : ""}${slug}/">${other === "fa" ? "فارسی" : "English"}</a></nav></header>
+<main class="manual"><nav aria-label="${t.documentation}">${nav}</nav><div><h1>${title}</h1><p>${summary}</p>${content}<a class="continue" href="${next ? "../" + next[0] + "/" : "../#play"}">${next?.[1] ?? t.open} ${t.arrow}</a></div></main></body></html>`,
     );
   }
 }
-// The address of the Persian guide without a page opens its first page.
-writeFileSync(
-  "site-dist/fa/index.html",
-  `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>Spirket Tour</title><link rel="canonical" href="${base}fa/docs/"><meta http-equiv="refresh" content="0; url=docs/"></head><body><a href="docs/">مستندات فارسی Spirket Tour</a></body></html>`,
-);
 writeFileSync(
   "site-dist/sitemap.xml",
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +

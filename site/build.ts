@@ -22,10 +22,15 @@ const js = await build({
   format: "esm",
 });
 const size = (gzipSync(js.outputFiles[0]!.contents).length / 1024).toFixed(1);
-writeFileSync(
-  "site-dist/index.html",
-  readFileSync("site/index.html", "utf8").replace("{{size}}", size),
-);
+const { version } = JSON.parse(readFileSync("package.json", "utf8"));
+mkdirSync("site-dist/fa", { recursive: true });
+for (const [from, to] of [["index", ""], ["fa", "fa/"]])
+  writeFileSync(
+    "site-dist/" + to + "index.html",
+    readFileSync("site/" + from + ".html", "utf8")
+      .replace("{{size}}", size)
+      .replace("{{version}}", version),
+  );
 for (const file of ["map.svg", "mark.svg", "page.css", "tour.png"])
   copyFileSync("site/" + file, "site-dist/" + file);
 copyFileSync("dist/style.css", "site-dist/style.css");

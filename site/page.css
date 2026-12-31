@@ -145,7 +145,7 @@ select:hover {
   padding: 14px 22px;
 }
 .primary span {
-  margin-left: 14px;
+  margin-inline-start: 14px;
 }
 .map {
   position: relative;
@@ -186,7 +186,7 @@ select:hover {
   padding: 12px 16px;
 }
 .search span:last-child {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 #places {
   position: absolute;
@@ -200,7 +200,7 @@ select:hover {
 #places button {
   display: block;
   width: 100%;
-  text-align: left;
+  text-align: start;
   box-shadow: none;
 }
 #places button:hover {
@@ -238,7 +238,7 @@ select:hover {
   letter-spacing: -0.03em;
 }
 .trip div {
-  margin-right: auto;
+  margin-inline-end: auto;
   line-height: 1.35;
 }
 .trip #route {
@@ -625,4 +625,29 @@ spirket-packages {
 }
 spirket-packages::part(button) {
   min-height: 0;
+}
+[dir="rtl"] :is(.intro p, .hint, #install p) {
+  line-height: 1.9;
+}
+[dir="rtl"] .hero h1 {
+  font-size: clamp(38px, 4.6vw, 60px);
+}
+.directory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.directory a {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 20px;
+  background: white;
+  text-decoration: none;
+  font-weight: 400;
+}
+.directory a:hover {
+  border-color: var(--blue);
+}
+.directory b {
+  display: block;
 }

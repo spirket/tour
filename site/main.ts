@@ -2,6 +2,9 @@ import { createTour, type TourOptions, type Side } from "../dist/index.js";
 const el = (id: string) => document.getElementById(id)!;
 const field = (id: string) => (el(id) as HTMLInputElement).value;
 let framework = "React";
+// The Persian home page has the same demo.
+const fa = document.documentElement.lang === "fa";
+const t = (english: string, persian: string) => (fa ? persian : english);
 const map = document.querySelector<HTMLElement>(".map")!;
 map.insertAdjacentHTML(
   "afterbegin",
@@ -9,8 +12,12 @@ map.insertAdjacentHTML(
 );
 const path = document.querySelector<SVGElement>(".path")!;
 function select(i: number) {
-  el("place").textContent = i ? "Botanic Gardens" : "Harbor Museum";
-  el("distance").textContent = i ? "7 min walk · 520 m" : "12 min walk · 900 m";
+  el("place").textContent = i
+    ? t("Botanic Gardens", "باغ گیاه‌شناسی")
+    : t("Harbor Museum", "موزه‌ی بندر");
+  el("distance").textContent = i
+    ? t("7 min walk · 520 m", "۷ دقیقه پیاده · ۵۲۰ متر")
+    : t("12 min walk · 900 m", "۱۲ دقیقه پیاده · ۹۰۰ متر");
   el("pin").style.left = i ? "34%" : "68%";
   el("pin").style.top = i ? "54%" : "48%";
   for (const id of ["line", "blue"])
@@ -25,7 +32,7 @@ function select(i: number) {
 const saved = new Set<string>();
 function refresh() {
   const on = saved.has(el("place").innerText);
-  el("save").innerText = on ? "Saved" : "Save";
+  el("save").innerText = on ? t("Saved", "ذخیره شد") : t("Save", "ذخیره");
   el("save").setAttribute("aria-pressed", String(on));
 }
 let timer = 0;
@@ -188,14 +195,14 @@ el("reset").onclick = () => {
 el("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(el("code").textContent!);
-    el("copy").innerText = "Copied";
+    el("copy").innerText = t("Copied", "کپی شد");
   } catch {
     const range = document.createRange();
     range.selectNodeContents(el("code"));
     window.getSelection()?.removeAllRanges();
     window.getSelection()?.addRange(range);
-    el("copy").innerText = "Selected";
+    el("copy").innerText = t("Selected", "انتخاب شد");
   }
-  setTimeout(() => (el("copy").innerText = "Copy"), 1500);
+  setTimeout(() => (el("copy").innerText = t("Copy", "کپی")), 1500);
 };
 update();

@@ -4,11 +4,11 @@
 
 با این پکیج کاربر را قدم‌به‌قدم با برنامه‌ی خود آشنا می‌کنید. تور در React، Vue و جاوااسکریپت خالص کار می‌کند، با TypeScript نوشته شده است و هنگام اجرا به پکیج دیگری نیاز ندارد. نور راهنما با اسکرول، تغییر اندازه‌ی پنجره و جابه‌جایی صفحه، همراه المان حرکت می‌کند. مجوز پکیج MIT است. [English](README.md)
 
-[مستندات](https://spirket.github.io/tour/fa/docs/) · [آزمایشگاه](https://spirket.github.io/tour/#play) · [npm](https://www.npmjs.com/package/@spirket/tour) · [تغییرات](CHANGELOG.md) · [ثبت issue](https://github.com/spirket/tour/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
+[مستندات](https://spirket.github.io/tour/fa/docs/) · [آزمایشگاه](https://spirket.github.io/tour/fa/#play) · [npm](https://www.npmjs.com/package/@spirket/tour) · [تغییرات](CHANGELOG.md) · [ثبت issue](https://github.com/spirket/tour/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
 
 </div>
 
-[![تور تعاملی روی نقشه، از انتخاب مسیر تا ذخیره‌ی مقصد](https://raw.githubusercontent.com/spirket/tour/main/site/tour.gif)](https://spirket.github.io/tour/#play)
+[![تور تعاملی روی نقشه، از انتخاب مسیر تا ذخیره‌ی مقصد](https://raw.githubusercontent.com/spirket/tour/main/site/tour.gif)](https://spirket.github.io/tour/fa/#play)
 
 <div dir="rtl">
 
