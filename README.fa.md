@@ -152,6 +152,95 @@ const translated: TourOptions = {
 
 قدم‌های دیگر یک پنجره‌ی modal مرورگر هستند و فوکوس روی «بعدی» یا «پایان» قرار می‌گیرد. کلید Escape یا کلیک بیرون از کارت تور را می‌بندد و فوکوس به جای قبلی برمی‌گردد. نور و کارت بین قدم‌ها نرم جابه‌جا می‌شوند و در پایان محو می‌شوند. اگر کاربر در سیستم خود حرکت را کم کرده باشد، این انیمیشن‌ها خاموش‌اند. صفحه‌خوان عنوان و متن هر قدم جدید را می‌خواند. مرورگر باید از HTMLDialogElement و inert پشتیبانی کند. اگر لینکی صفحه‌ی جدیدی باز می‌کند، `storageKey` بگذارید و در صفحه‌ی مقصد `resume()` را صدا بزنید.
 
+## Next.js
+
+تور را در یک client component بسازید. اگر قدم‌ها در چند صفحه هستند، آن کامپوننت را در layout اصلی بگذارید تا با عوض شدن صفحه، تور باز بماند. تابع `before` صفحه‌ی هر قدم را باز می‌کند و بعد تور منتظر المان می‌ماند.
+
+</div>
+
+```tsx
+// app/guide.tsx
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useTour } from '@spirket/tour/react'
+import '@spirket/tour/style.css'
+
+export function Guide() {
+  const router = useRouter()
+  const tour = useTour({
+    dir: 'rtl',
+    labels: { next: 'بعدی', back: 'قبلی', skip: 'رد کردن', finish: 'پایان', close: 'بستن' },
+    waitMs: 8000,
+    steps: [
+      { target: '#new-project', title: 'یک پروژه بسازید', before: () => router.push('/') },
+      { target: '#members', title: 'اعضای تیم را دعوت کنید', before: () => router.push('/settings') },
+    ],
+  })
+  return <button onClick={() => tour.start()}>شروع راهنما</button>
+}
+```
+
+```tsx
+// app/layout.tsx
+import type { ReactNode } from 'react'
+import { Guide } from './guide'
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="fa" dir="rtl">
+      <body>
+        <Guide />
+        {children}
+      </body>
+    </html>
+  )
+}
+```
+
+<div dir="rtl">
+
+تابع `before` با دکمه‌ی «قبلی» هم اجرا می‌شود، پس هر قدم صفحه‌ی خودش را مشخص می‌کند. گزینه‌ی `waitMs` بیشترین زمان انتظار برای بارگذاری صفحه است. برای شروع خودکار، `tour.start()` را در `useEffect` صدا بزنید.
+
+## Nuxt
+
+فایل استایل را به تنظیمات Nuxt اضافه کنید. اگر قدم‌ها در چند صفحه هستند، `useTour` را در `app.vue` یا یک layout صدا بزنید تا با عوض شدن صفحه، تور باز بماند. به `<ClientOnly>` یا پلاگین نیازی نیست.
+
+</div>
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/tour/style.css'],
+})
+```
+
+```vue
+<!-- app/app.vue -->
+<script setup lang="ts">
+import { useTour } from '@spirket/tour/vue'
+
+const tour = useTour({
+  dir: 'rtl',
+  labels: { next: 'بعدی', back: 'قبلی', skip: 'رد کردن', finish: 'پایان', close: 'بستن' },
+  waitMs: 8000,
+  steps: [
+    { target: '#new-project', title: 'یک پروژه بسازید', before: async () => { await navigateTo('/') } },
+    { target: '#members', title: 'اعضای تیم را دعوت کنید', before: async () => { await navigateTo('/settings') } },
+  ],
+})
+</script>
+
+<template>
+  <button @click="tour.start()">شروع راهنما</button>
+  <NuxtPage />
+</template>
+```
+
+<div dir="rtl">
+
+تابع `before` صفحه‌ی هر قدم را باز می‌کند و بعد تور، حداکثر به اندازه‌ی `waitMs`، منتظر المان می‌ماند. برای شروع خودکار، `tour.start()` را در `onMounted` صدا بزنید.
+
 ## توسعه‌ی پکیج
 
 با Node 24 این دستورها را اجرا کنید:

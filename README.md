@@ -125,6 +125,83 @@ Set `advanceOnClick: true` on any step with a target. Use an enabled button or l
 
 Other steps use a native modal dialog and focus Next or Finish. Escape or an outside click dismisses the tour and restores focus. The spotlight and the card glide from step to step and fade out at the end. A reduced-motion preference turns these animations off. Screen readers hear the title and body of each new step. Use modern browsers with HTMLDialogElement and inert support. For links that load a new document, use storageKey and resume on the destination page with explicit step routing.
 
+## Next.js
+
+Use the tour in a client component. When its steps are on several pages, put that component in the root layout, so that the tour stays while the page changes. `before` opens the page of a step, and the tour then waits for the target.
+
+```tsx
+// app/guide.tsx
+'use client'
+
+import { useRouter } from 'next/navigation'
+import { useTour } from '@spirket/tour/react'
+import '@spirket/tour/style.css'
+
+export function Guide() {
+  const router = useRouter()
+  const tour = useTour({
+    waitMs: 8000,
+    steps: [
+      { target: '#new-project', title: 'Create a project', before: () => router.push('/') },
+      { target: '#members', title: 'Invite your team', before: () => router.push('/settings') },
+    ],
+  })
+  return <button onClick={() => tour.start()}>Start tour</button>
+}
+```
+
+```tsx
+// app/layout.tsx
+import type { ReactNode } from 'react'
+import { Guide } from './guide'
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <Guide />
+        {children}
+      </body>
+    </html>
+  )
+}
+```
+
+`before` also runs on Back, so each step names its own page. `waitMs` is the longest wait for a page to load. To start the tour by itself, call `tour.start()` in `useEffect`.
+
+## Nuxt
+
+Add the stylesheet to the Nuxt config. When the steps are on several pages, call `useTour` in `app.vue` or a layout, so that the tour stays while the page changes. It needs no `<ClientOnly>` and no plugin.
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/tour/style.css'],
+})
+```
+
+```vue
+<!-- app/app.vue -->
+<script setup lang="ts">
+import { useTour } from '@spirket/tour/vue'
+
+const tour = useTour({
+  waitMs: 8000,
+  steps: [
+    { target: '#new-project', title: 'Create a project', before: async () => { await navigateTo('/') } },
+    { target: '#members', title: 'Invite your team', before: async () => { await navigateTo('/settings') } },
+  ],
+})
+</script>
+
+<template>
+  <button @click="tour.start()">Start tour</button>
+  <NuxtPage />
+</template>
+```
+
+`before` opens the page of a step, and the tour then waits for the target, at most `waitMs`. To start the tour by itself, call `tour.start()` in `onMounted`.
+
 ## Development
 
 Use Node 24.

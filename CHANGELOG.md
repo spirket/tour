@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- `@spirket/tour/react` names its exports, because Next.js with webpack refuses `export *` in a client module that a Server Component imports.
+- The guide has a page for Next.js and one for Nuxt, with a tour over several pages.
+
 ## 1.0.0
 
 - The first stable version. The API is the same as in 0.3.0, and only a new major version can break it.

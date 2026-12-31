@@ -104,6 +104,7 @@ const languages = ["en", "fa"] as const;
 const paths: string[] = ["", "fa/"];
 
 const frameworks = ["React", "Vue", "JavaScript"];
+const metaFrameworks = ["Next.js", "Nuxt"];
 for (const lang of languages) {
   const t = text[lang];
   const other = lang === "en" ? "fa" : "en";
@@ -125,6 +126,19 @@ for (const lang of languages) {
       .split(/\n{2,}/)
       .map((p) => "<p>" + inline(p) + "</p>")
       .join("");
+  };
+  // The text of a section with its code. The first paragraph is the summary of the page.
+  const section = (name: string) => {
+    const part = readme.split(`\n## ${name}\n`)[1]?.split("\n## ")[0];
+    if (!part) throw new Error(t.file + " has no heading: " + name);
+    const all = part
+      .split("```")
+      .flatMap((s, i) =>
+        i % 2
+          ? [code(s.slice(s.indexOf("\n") + 1).trim())]
+          : s.trim().split(/\n{2,}/).filter(Boolean).map((p) => "<p>" + inline(p) + "</p>"),
+      );
+    return [all[0]!.slice(3, -4), all.slice(1).join("")] as const;
   };
   const options = readme
     .split("\n")
@@ -149,6 +163,11 @@ for (const lang of languages) {
           .replace("{name}", name)
           .replace("{kind}", i === 0 ? "hook" : "composable"),
       blocks[i + 2] + `<h2>${t.framework[3]}</h2>` + blocks[1],
+    ]),
+    ...metaFrameworks.map((name) => [
+      name.toLowerCase().replace(".", ""),
+      name,
+      ...section(name),
     ]),
     [
       "interactive",
@@ -177,11 +196,11 @@ for (const lang of languages) {
   const groups: Record<number, string> = {
     0: t.installation,
     1: t.frameworks,
-    4: t.guides,
+    6: t.guides,
   };
   for (const [i, page] of pages.entries()) {
     const [slug, title, summary, content] = page;
-    const pageTitle = title && frameworks.includes(title)
+    const pageTitle = title && [...frameworks, ...metaFrameworks].includes(title)
       ? t.frameworkTitle.replace("{name}", title)
       : title;
     paths.push(folder + slug + "/");
@@ -203,7 +222,7 @@ for (const lang of languages) {
         )
         .join(
           "",
-        )}<link rel="alternate" hreflang="x-default" href="${base}${slug}/"><meta name="description" content="${summary}"><link rel="icon" href="${up}mark.svg"><link rel="stylesheet" href="${up}page.css"><script src="${spirket}/assets/packages-menu.js" defer></script></head>
+        )}<link rel="alternate" hreflang="x-default" href="${base}${slug}/"><meta name="description" content="${summary!.replace(/<[^>]+>/g, "")}"><link rel="icon" href="${up}mark.svg"><link rel="stylesheet" href="${up}page.css"><script src="${spirket}/assets/packages-menu.js" defer></script></head>
 <body><header><div class="names"><a class="by" href="${spirket}/${folder}">Spirket</a><a class="brand" href="../"><img src="${up}mark.svg" width="34" alt="">Tour</a></div><nav><a href="../#play">${t.playground}</a><a href="../docs/">${t.docs}</a><a href="../api/">${t.api}</a><a href="https://www.npmjs.com/package/@spirket/tour">npm</a><a href="https://github.com/spirket/tour">GitHub</a><spirket-packages lang="${lang}" current="tour"><a href="${spirket}/${folder}packages/">${t.packages}</a></spirket-packages><a lang="${other}" hreflang="${other}" href="${up}${other === "fa" ? "fa/" : ""}${slug}/">${other === "fa" ? "فارسی" : "English"}</a></nav></header>
 <main class="manual"><nav aria-label="${t.documentation}">${nav}</nav><div><h1>${title}</h1><p>${summary}</p>${content}<a class="continue" href="${next ? "../" + next[0] + "/" : "../#play"}">${next?.[1] ?? t.open} ${t.arrow}</a></div></main></body></html>`,
     );
