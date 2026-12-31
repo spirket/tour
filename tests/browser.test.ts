@@ -210,7 +210,7 @@ for (const docs of ["/docs/", "/fa/docs/"])
     assert.equal(links.length, 7);
     for (const link of links) {
       assert.equal((await p.goto(link))?.status(), 200);
-      await expect(p.locator("[aria-current]")).toHaveText(
+      await expect(p.locator(".manual nav [aria-current]")).toHaveText(
         await p.locator("h1").innerText(),
       );
       assert.equal(
