@@ -4,11 +4,11 @@
 
 با این پکیج کاربر را قدم‌به‌قدم با برنامه‌ی خود آشنا می‌کنید. تور در React، Vue و جاوااسکریپت خالص کار می‌کند، با TypeScript نوشته شده است و هنگام اجرا به پکیج دیگری نیاز ندارد. نور راهنما با اسکرول، تغییر اندازه‌ی پنجره و جابه‌جایی صفحه، همراه المان حرکت می‌کند. مجوز پکیج MIT است. [English](README.md)
 
-[مستندات](https://spirket.github.io/tour/fa/docs/) · [آزمایشگاه](https://spirket.github.io/tour/#play) · [npm](https://www.npmjs.com/package/@spirket/tour) · [تغییرات](CHANGELOG.md) · [ثبت issue](https://github.com/spirket/tour/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
+[مستندات](https://spirket.github.io/tour/fa/docs/) · [آزمایشگاه](https://spirket.github.io/tour/fa/#play) · [npm](https://www.npmjs.com/package/@spirket/tour) · [تغییرات](CHANGELOG.md) · [ثبت issue](https://github.com/spirket/tour/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
 
 </div>
 
-[![تور تعاملی روی نقشه، از انتخاب مسیر تا ذخیره‌ی مقصد](https://raw.githubusercontent.com/spirket/tour/main/site/tour.gif)](https://spirket.github.io/tour/#play)
+[![تور تعاملی روی نقشه، از انتخاب مسیر تا ذخیره‌ی مقصد](https://raw.githubusercontent.com/spirket/tour/main/site/tour.gif)](https://spirket.github.io/tour/fa/#play)
 
 <div dir="rtl">
 
@@ -110,6 +110,7 @@ document.querySelector('#help').onclick = () => tour.start()
 | target (در هر قدم) | سلکتور CSS، یک المان DOM یا تابعی که المان را برمی‌گرداند. بدون آن، پیام در وسط صفحه نمایش داده می‌شود. |
 | side (در هر قدم) | سمت دلخواه کارت: top، bottom، left یا right. اگر جا کم باشد، سمت دیگری انتخاب می‌شود. در صفحه‌ی کوچک، کارت ممکن است روی المان‌های خیلی بزرگ قرار بگیرد. |
 | before (در هر قدم) | تابعی که یک AbortSignal می‌گیرد و می‌تواند Promise برگرداند. در هر بار ورود به قدم اجرا می‌شود، حتی هنگام برگشت. هنگام بارگذاری داده، لغو شدن را هم در نظر بگیرید. |
+| when (قدم) | تابعی که true یا false برمی‌گرداند. با false، «بعدی»، «قبلی»، start() و شمارنده از این قدم رد می‌شوند. تابع در هر جابه‌جایی اجرا می‌شود، پس می‌تواند به کاربر فعلی یا نتیجه‌ی قدم قبلی بستگی داشته باشد. |
 | waitMs | زمان انتظار برای پیدا شدن المان، بعد از پایان before. پیش‌فرض ۲۰۰۰ میلی‌ثانیه است. اگر المان پیدا نشود، تور تمام می‌شود. |
 | padding | فاصله‌ی دور المان مشخص‌شده، بر حسب پیکسل CSS. پیش‌فرض ۶ است. |
 | storageKey | کلید اختیاری localStorage برای همین دامنه. برای هر تور و هر نسخه کلید جدا بگذارید. با رد کردن یا بستن تور، قدم فعلی می‌ماند و با پایان تور مقدار done ذخیره می‌شود. |

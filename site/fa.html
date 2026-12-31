@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>
+      Spirket Tour — تور راهنمای محصول برای React، Vue و جاوااسکریپت
+    </title>
+    <meta
+      name="description"
+      content="برای برنامه‌ی خود تور قدم‌به‌قدم بسازید: راست‌به‌چپ، با کیبورد و با نوری که همراه المان حرکت می‌کند. همین‌جا روی نقشه امتحانش کنید."
+    />
+    <link rel="canonical" href="https://spirket.github.io/tour/fa/" />
+    <link rel="alternate" hreflang="en" href="https://spirket.github.io/tour/" />
+    <link rel="alternate" hreflang="fa" href="https://spirket.github.io/tour/fa/" />
+    <link rel="alternate" hreflang="x-default" href="https://spirket.github.io/tour/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://spirket.github.io/tour/fa/" />
+    <meta property="og:title" content="Spirket Tour — تور راهنمای محصول برای React، Vue و جاوااسکریپت" />
+    <meta property="og:description" content="یک تور تعاملی روی نقشه را امتحان کنید و کد آن را برای React، Vue یا جاوااسکریپت بردارید." />
+    <meta property="og:image" content="https://spirket.github.io/tour/tour.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Spirket Tour","url":"https://spirket.github.io/tour/fa/","inLanguage":"fa","codeRepository":"https://github.com/spirket/tour","programmingLanguage":"TypeScript","runtimePlatform":["React","Vue","JavaScript"]}
+    </script>
+    <link rel="icon" href="../mark.svg" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="../page.css" />
+    <script type="module" src="../main.js"></script>
+    <script
+      src="https://spirket.github.io/assets/packages-menu.js"
+      defer
+    ></script>
+  </head>
+  <body>
+    <header>
+      <div class="names">
+        <a class="by" href="https://spirket.github.io/fa/">اسپرکت</a
+        ><a class="brand" href="#home"
+          ><img src="../mark.svg" alt="" width="34" />Tour</a
+        >
+      </div>
+      <nav>
+        <a href="#play">آزمایشگاه</a><a href="#install">نصب</a
+        ><a href="docs/">مستندات</a
+        ><a href="https://www.npmjs.com/package/@spirket/tour">npm</a
+        ><a href="https://github.com/spirket/tour">GitHub</a
+        ><spirket-packages lang="fa" current="tour"
+          ><a href="https://spirket.github.io/fa/packages/"
+            >پکیج‌ها</a
+          ></spirket-packages
+        ><a href="../" lang="en" hreflang="en">English</a>
+      </nav>
+    </header>
+    <main id="home">
+      <section class="hero">
+        <div class="intro">
+          <h1>راه را به کاربر<br />نشان دهید.</h1>
+          <p>
+            کاربر را قدم‌به‌قدم با برنامه‌ی خود آشنا کنید. تور در React، Vue و
+            جاوااسکریپت خالص کار می‌کند و راست‌به‌چپ را کامل می‌شناسد.
+          </p>
+          <div class="actions">
+            <button class="primary start">شروع تور <span>←</span></button
+            ><a href="docs/">خواندن مستندات</a>
+          </div>
+          <small
+            >مجوز MIT · <bdi>{{size}} KiB gzip</bdi> · بدون وابستگی</small
+          >
+        </div>
+        <div class="map" aria-label="نمونه‌ی راهنمای شهر">
+          <div class="paper"></div>
+          <button id="search" class="search">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" /></svg
+            ><span>جست‌وجوی مکان</span><span>⌄</span>
+          </button>
+          <div id="places" hidden>
+            <button>موزه‌ی بندر</button><button>باغ گیاه‌شناسی</button>
+          </div>
+          <button id="pin" aria-label="نمایش مقصد">
+            <svg width="58" height="68" viewBox="0 0 60 70">
+              <path
+                d="M30 67C25 57 3 40 3 28A27 27 0 1 1 57 28C57 41 35 58 30 67Z"
+                fill="#ff624c"
+                stroke="white"
+                stroke-width="3"
+              />
+              <circle cx="30" cy="28" r="10" fill="white" />
+            </svg>
+          </button>
+          <div class="trip">
+            <div>
+              <strong id="place">موزه‌ی بندر</strong
+              ><small id="distance">۱۲ دقیقه پیاده · ۹۰۰ متر</small>
+            </div>
+            <button
+              id="route"
+              aria-pressed="true"
+              aria-label="نمایش مسیر پیاده‌روی"
+            >
+              <svg
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              >
+                <path d="M2 12 12 2l10 10-10 10zM9 15v-4h7m-3-3 3 3-3 3" />
+              </svg>
+            </button>
+            <button id="save" aria-pressed="false">ذخیره</button>
+          </div>
+          <output class="message" aria-live="polite"></output>
+        </div>
+      </section>
+      <section id="play">
+        <h2>آزمایشگاه</h2>
+        <div class="split">
+          <div>
+            <div class="picker" role="group" aria-label="فریم‌ورک">
+              <button aria-pressed="true">React</button><button>Vue</button
+              ><button>JavaScript</button>
+            </div>
+            <div class="fields">
+              <label
+                >جهت<select id="dir">
+                  <option value="rtl">راست‌به‌چپ</option>
+                  <option value="ltr">چپ‌به‌راست</option>
+                </select></label
+              >
+              <label
+                >سمت کارت<select id="side">
+                  <option value="">خودکار</option>
+                  <option value="top">بالا</option>
+                  <option value="bottom">پایین</option>
+                  <option value="left">چپ</option>
+                  <option value="right">راست</option>
+                </select></label
+              >
+              <label
+                >رنگ اصلی<input id="color" type="color" value="#2856ca"
+              /></label>
+              <label
+                >فاصله‌ی نور از المان<input
+                  id="pad"
+                  type="range"
+                  min="0"
+                  max="22"
+                  value="6"
+              /></label>
+            </div>
+            <fieldset class="clicks">
+              <legend>جلو رفتن با کلیک روی المان</legend>
+              <label><input type="checkbox" id="click-search" /> جست‌وجو</label>
+              <label
+                ><input type="checkbox" id="click-route" checked /> مسیر</label
+              >
+              <label><input type="checkbox" id="click-save" /> ذخیره</label>
+            </fieldset>
+            <div class="actions">
+              <button class="primary start">اجرا روی نقشه <span>↑</span></button
+              ><button id="reset">بازنشانی</button>
+            </div>
+            <p class="hint">
+              در قدم‌هایی که تیک دارند، خود بخش مشخص‌شده را بزنید. در بقیه «بعدی» را بزنید. کلید Esc تور را می‌بندد.
+            </p>
+            <div id="adapter"></div>
+          </div>
+          <div class="snippet">
+            <button id="copy">کپی</button>
+            <pre id="code" dir="ltr"></pre>
+          </div>
+        </div>
+      </section>
+      <section id="install">
+        <h2>نصب</h2>
+        <p>ابزار مدیریت پکیج خود را انتخاب کنید.</p>
+        <div id="managers" role="group" aria-label="ابزار مدیریت پکیج" dir="ltr">
+          <button aria-pressed="true">npm</button><button>pnpm</button
+          ><button>Yarn</button><button>Bun</button>
+        </div>
+        <pre id="command" dir="ltr">npm install @spirket/tour</pre>
+        <p>
+          آداپتورها با React 18 به بعد و Vue 3.5 به بعد کار می‌کنند. هسته‌ی پکیج به هیچ فریم‌ورکی نیاز ندارد. فایل استایل را یک بار در برنامه وارد کنید.
+        </p>
+      </section>
+      <section id="docs">
+        <h2>مستندات</h2>
+        <div class="directory">
+          <a href="docs/"><b>شروع کار</b>نصب پکیج و ساخت اولین تور</a>
+          <a href="react/"><b>React</b>شروع تور با useTour در یک کامپوننت</a>
+          <a href="vue/"><b>Vue</b>همان تور در setup</a>
+          <a href="javascript/"><b>JavaScript</b>createTour بدون فریم‌ورک</a>
+          <a href="interactive/"
+            ><b>قدم‌های تعاملی</b>جلو رفتن با کلیک کاربر و انتظار برای محتوای
+            جدید</a
+          >
+          <a href="customization/"
+            ><b>ظاهر و راست‌به‌چپ</b>رنگ‌ها، جهت و متن دکمه‌ها</a
+          >
+          <a href="api/"><b>مرجع API</b>همه‌ی گزینه‌ها، متدها و رویدادها</a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>Spirket Tour · {{version}}</span><a href="#home">بازگشت به بالا ↑</a>
+    </footer>
+  </body>
+</html>

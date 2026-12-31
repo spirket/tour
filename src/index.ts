@@ -7,6 +7,8 @@ export type Step = {
   body?: string;
   side?: Side;
   advanceOnClick?: boolean;
+  /** Skip this step when it returns false. */
+  when?: () => boolean;
   before?: (signal: AbortSignal) => void | Promise<void>;
 };
 export type EndReason =
@@ -119,6 +121,11 @@ export function createTour(options: TourOptions): Tour {
     from: DOMRect[] | undefined,
     goal: Element | null | undefined,
     focus: HTMLElement | null = null;
+  const open = (i: number) => steps[i]?.when?.() !== false;
+  function seek(i: number, by = 1) {
+    while (!open(i)) i += by;
+    return i;
+  }
   // Storage can be off or full. The tour works without it.
   function saved(value?: string) {
     if (storageKey)
@@ -195,6 +202,9 @@ export function createTour(options: TourOptions): Tour {
     const root = (dialog ??= mount());
     const signal = controller!.signal,
       capture = { signal, capture: true };
+    const shown = [...steps.keys()].filter((i) => i === index || open(i)),
+      count = shown.length,
+      at = shown.indexOf(index) + 1;
     const title = node("h2", "title", step.title),
       body = node("p", "body", step.body);
     const top = node("div", "top"),
@@ -202,11 +212,11 @@ export function createTour(options: TourOptions): Tour {
     const number = node(
       "span",
       "count",
-      labels.progress(index + 1, steps.length),
+      labels.progress(at, count),
     );
     const progress = node("progress", "progress");
-    progress.max = steps.length;
-    progress.value = index + 1;
+    progress.max = count;
+    progress.value = at;
     progress.setAttribute("aria-hidden", "true");
     function button(name: string, text: string, action: () => void) {
       const b = node("button", name, text);
@@ -218,13 +228,13 @@ export function createTour(options: TourOptions): Tour {
     close.setAttribute("aria-label", labels.close);
     const forward = button(
       "next",
-      index === steps.length - 1 ? labels.finish : labels.next,
+      at === count ? labels.finish : labels.next,
       () => quietly(api.next()),
     );
     top.append(number, progress, close);
-    if (steps.length > 1)
+    if (count > 1)
       foot.append(button("skip", labels.skip, () => end("skip")));
-    if (index)
+    if (at > 1)
       foot.append(button("back", labels.back, () => quietly(api.back())));
     const interactive = (goal = step.advanceOnClick ? target : null);
     if (!interactive) foot.append(forward);
@@ -392,9 +402,9 @@ export function createTour(options: TourOptions): Tour {
     (own.tabIndex >= 0 ? own : close).focus({ preventScroll: true });
   }
   async function goTo(i: number) {
-    const step = steps[i];
-    if (!step || typeof document === "undefined" || !document.body)
-      return false;
+    if (typeof document === "undefined" || !document.body) return false;
+    const step = steps[(i = seek(i))];
+    if (!step) return false;
     if (current !== api) {
       current?.destroy();
       focus = document.activeElement as HTMLElement | null;
@@ -460,11 +470,13 @@ export function createTour(options: TourOptions): Tour {
     },
     goTo,
     async back() {
-      return !busy && index > 0 ? goTo(index - 1) : false;
+      const i = seek(index - 1, -1);
+      return !busy && steps[i] ? goTo(i) : false;
     },
     async next() {
       if (busy || index < 0) return false;
-      if (index + 1 < steps.length) return goTo(index + 1);
+      const i = seek(index + 1);
+      if (steps[i]) return goTo(i);
       end("finish");
       return true;
     },

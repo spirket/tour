@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+
+- `when` on a step skips the step when it returns false, such as a step only for administrators. Next, Back and the step counter leave it out.
+
 ## 0.2.1
 
 - A drag that starts in the card and ends on the overlay, such as selecting text, no longer closes the tour.
