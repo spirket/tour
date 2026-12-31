@@ -241,6 +241,91 @@ const tour = useTour({
 
 تابع `before` صفحه‌ی هر قدم را باز می‌کند و بعد تور، حداکثر به اندازه‌ی `waitMs`، منتظر المان می‌ماند. برای شروع خودکار، `tour.start()` را در `onMounted` صدا بزنید.
 
+## مهاجرت از کتابخانه‌ی دیگر
+
+می‌توانید تورها را یکی‌یکی از `driver.js` یا `react-joyride` منتقل کنید. سلکتورها و متن قدم‌ها همان می‌مانند و فقط بعضی نام‌ها تغییر می‌کنند.
+
+### از driver.js
+
+</div>
+
+```ts
+// قبل
+import { driver } from 'driver.js'
+import 'driver.js/dist/driver.css'
+
+const tour = driver({
+  steps: [
+    { element: '#save', popover: { title: 'ذخیره‌ی مکان', description: 'در فهرست شما می‌ماند.', side: 'top' } },
+  ],
+  onDestroyed: () => console.log('closed'),
+})
+tour.drive()
+```
+
+```ts
+// بعد
+import { createTour } from '@spirket/tour'
+import '@spirket/tour/style.css'
+
+const tour = createTour({
+  dir: 'rtl',
+  steps: [
+    { target: '#save', title: 'ذخیره‌ی مکان', body: 'در فهرست شما می‌ماند.', side: 'top' },
+  ],
+  onEnd: reason => console.log(reason),
+})
+tour.start()
+```
+
+<div dir="rtl">
+
+### از react-joyride
+
+</div>
+
+```tsx
+// قبل
+import { useJoyride } from 'react-joyride'
+
+const steps = [{ target: '#save', title: 'ذخیره‌ی مکان', content: 'در فهرست شما می‌ماند.', placement: 'top' }]
+
+export function Guide() {
+  const { controls, Tour } = useJoyride({ steps })
+  return <><button onClick={() => controls.start()}>شروع راهنما</button>{Tour}</>
+}
+```
+
+```tsx
+// بعد
+import { useTour } from '@spirket/tour/react'
+import '@spirket/tour/style.css'
+
+const steps = [{ target: '#save', title: 'ذخیره‌ی مکان', body: 'در فهرست شما می‌ماند.', side: 'top' as const }]
+
+export function Guide() {
+  const tour = useTour({ dir: 'rtl', steps })
+  return <button onClick={() => tour.start()}>شروع راهنما</button>
+}
+```
+
+<div dir="rtl">
+
+### نام گزینه‌ها
+
+- **المان:** گزینه‌ی `element` در driver.js این‌جا `target` است، مانند react-joyride.
+- **متن:** به جای `popover.description` یا `content` از `body` استفاده کنید. این مقدار همیشه متن ساده است و HTML یا المان React نمی‌پذیرد، پس آن‌ها را از قدم بیرون ببرید.
+- **سمت کارت:** به جای `popover.side` یا `placement` از `side` با مقدار `top`، `bottom`، `left` یا `right` استفاده کنید.
+- **ادامه با کلیک:** مقدار `advanceOn: 'click'` در driver.js این‌جا `advanceOnClick: true` است.
+- **انتظار برای المان:** به جای `waitForElement` یا `targetWaitTimeout` از `waitMs` استفاده کنید که یک زمان برای کل تور است.
+- **پیش از قدم:** نام `before` در react-joyride همان است و این‌جا یک `AbortSignal` می‌گیرد.
+- **دکمه‌ها:** به جای `nextBtnText`، `prevBtnText` و `doneBtnText` یا `locale` از `labels.next`، `labels.back` و `labels.finish` استفاده کنید.
+- **ظاهر:** به جای `stagePadding` یا `spotlightPadding` از `padding`، به جای `overlayColor` از `theme.overlay` و به جای `primaryColor` از `theme.accent` استفاده کنید.
+- **پایان:** به جای `onDestroyed` یا `onEvent` از `onEnd` استفاده کنید که دلیل پایان، مانند `finish` یا `skip`، را می‌گیرد.
+- **کنترل:** متد `drive()` این‌جا `start()` است، `moveNext()` همان `next()`، `movePrevious()` همان `back()` و `moveTo(2)` همان `goTo(2)` است.
+
+پکیج Tour مشخص کردن یک المان بدون تور، hint و کامپوننت دلخواه برای کارت را ندارد. اگر به یکی از این‌ها نیاز دارید، برای همان بخش کتابخانه‌ی قبلی را نگه دارید. امکان اضافه‌ی آن `storageKey` است که آخرین قدم را در مرورگر نگه می‌دارد تا `resume()` از همان‌جا ادامه دهد.
+
 ## توسعه‌ی پکیج
 
 با Node 24 این دستورها را اجرا کنید:
