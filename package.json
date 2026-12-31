@@ -1,19 +1,34 @@
 {
   "name": "@spirket/tour",
   "version": "0.3.0",
-  "description": "Lightweight TypeScript product tours for React, Vue and vanilla JavaScript with interactive click steps, async targets, spotlight positioning, keyboard navigation and RTL.",
+  "description": "Product tour and user onboarding for React, Vue and JavaScript: guided walkthroughs with a spotlight, click steps, async targets, keyboard navigation and RTL.",
   "type": "module",
   "author": "Morteza Negahi",
   "license": "MIT",
   "keywords": [
     "product-tour",
-    "onboarding",
+    "tour",
     "guided-tour",
+    "feature-tour",
+    "react-tour",
+    "vue-tour",
+    "walkthrough",
+    "onboarding",
+    "user-onboarding",
+    "react-onboarding",
+    "vue-onboarding",
+    "tutorial",
+    "guide",
+    "step-by-step",
+    "coachmark",
+    "spotlight",
+    "tooltip",
     "react",
     "vue",
-    "typescript",
+    "vue3",
+    "javascript",
     "rtl",
-    "spotlight"
+    "typescript"
   ],
   "files": [
     "dist"

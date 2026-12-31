@@ -17,6 +17,16 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
+      - name: The same browser tests in Firefox
+        if: ${{ !cancelled() }}
+        run: node --test tests/browser.test.ts
+        env:
+          BROWSER: firefox
+      - name: The same browser tests in Safari's engine
+        if: ${{ !cancelled() }}
+        run: node --test tests/browser.test.ts
+        env:
+          BROWSER: webkit
       - run: npm run consumer

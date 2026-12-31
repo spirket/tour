@@ -1,7 +1,8 @@
 import { build } from "esbuild";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { chromium, expect, type Browser } from "@playwright/test";
+import { expect, type Browser } from "@playwright/test";
+import { launch } from "./launch.ts";
 import { serve } from "../site/serve.ts";
 import type { Tour } from "../dist/index.js";
 const server = serve();
@@ -11,9 +12,7 @@ before(async () => {
   const address = server.address();
   if (typeof address !== "object" || !address) throw Error();
   url = "http://127.0.0.1:" + address.port;
-  browser = await chromium.launch({
-    executablePath: process.env.CHROMIUM_PATH,
-  });
+  browser = await launch();
 });
 after(async () => {
   server.close();
