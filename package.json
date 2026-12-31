@@ -1,6 +1,6 @@
 {
   "name": "@spirket/tour",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Product tour and user onboarding for React, Vue and JavaScript: guided walkthroughs with a spotlight, click steps, async targets, keyboard navigation and RTL.",
   "type": "module",
   "author": "Morteza Negahi",
@@ -26,6 +26,8 @@
     "react",
     "vue",
     "vue3",
+    "nextjs",
+    "nuxt",
     "javascript",
     "rtl",
     "typescript"

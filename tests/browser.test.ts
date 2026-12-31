@@ -206,7 +206,7 @@ for (const docs of ["/docs/", "/fa/docs/"])
     const links = await p
       .locator(".manual nav a")
       .evaluateAll((els) => els.map((e) => (e as HTMLAnchorElement).href));
-    assert.equal(links.length, 7);
+    assert.equal(links.length, 9);
     for (const link of links) {
       assert.equal((await p.goto(link))?.status(), 200);
       await expect(p.locator(".manual nav [aria-current]")).toHaveText(
